@@ -5,7 +5,7 @@ standing rule 2 ("no hardcoded data or fake results") and the project note
 "document these, don't silently fix" -- so cleaning decisions are visible,
 reproducible, and citable in the written report (Section 5: Task A).
 
-Three cleaning steps are implemented:
+Four cleaning steps are implemented:
 
 1. ``normalize_regions`` -- collapses near-duplicate ``Region`` labels caused
    by (a) inconsistent spelling across source years and (b) a genuine
@@ -22,6 +22,12 @@ Three cleaning steps are implemented:
    note on ``normalize_life_expectancy`` for the exact, deliberately
    simplified rescaling method used and why -- this must be quoted
    verbatim in the report's Task A section and limitations section.
+4. ``normalize_corruption_perception_direction`` -- reconciles a *direction*
+   flip (not a scale flip) where 2020/2021/2023 report ``Corruption
+   Perception`` with the opposite polarity from every other year: verified
+   against countries with well-known, stable real-world corruption levels
+   (Denmark/Finland vs. Venezuela/Afghanistan) -- see the ASSUMPTION note
+   on ``normalize_corruption_perception_direction``.
 
 Missing numeric values (1-2 rows per metric column) are deliberately **not**
 imputed here -- see the module docstring rationale in ``quality.py``.
@@ -134,6 +140,58 @@ LIFE_EXPECTANCY_NOTE = (
     "normalize_life_expectancy for the exact method and its limitations."
 )
 
+# --------------------------------------------------------------------------
+# Corruption Perception direction reconciliation
+# --------------------------------------------------------------------------
+# Discovered via the Task B benchmark: a groupby-by-year query showed
+# "Corruption Perception" jump from a population mean of ~0.11-0.15 in
+# 2015-2019/2022 to ~0.72-0.73 in 2020/2021/2023 -- initially suspected as
+# another Life-Expectancy-style *scale* mismatch, but investigation showed
+# it is a *direction* flip instead, confirmed against countries with
+# well-known, stable real-world corruption levels:
+#
+#   Raw values, majority years (2015-19,22) vs flip years (2020,2021,2023):
+#     Denmark      0.484,0.444,0.401,0.408,0.410,0.532  |  0.168,0.179,0.196
+#     Finland      0.414,0.410,0.383,0.393,0.393,0.534  |  0.195,0.186,0.182
+#     Venezuela    0.111,0.083,0.065,0.052,0.047,0.082  |  0.837,0.827,0.811
+#     Afghanistan  0.097,0.071,0.061,0.036,0.025,0.005  |  0.934,0.924,0.847
+#
+# In the majority years, low-real-world-corruption countries (Denmark,
+# Finland) score HIGH (~0.4-0.53) and high-real-world-corruption countries
+# (Venezuela, Afghanistan) score LOW (~0.03-0.11) -- i.e. the raw column is
+# really an inverted "trust / absence of corruption" index (higher = less
+# corrupt), which matches the World Happiness Report's actual, if
+# confusingly named, "Perceptions of corruption" variable. In
+# 2020/2021/2023 this reverses: Denmark/Finland score LOW (~0.17-0.20) and
+# Venezuela/Afghanistan score HIGH (~0.81-0.93) -- those three years encode
+# the literal, non-inverted reading (higher = more corrupt).
+#
+# ASSUMPTION -- quote verbatim in the report (Task A section + limitations):
+# We treat the majority convention (6 of 9 years: 2015-2019, 2022; higher
+# value = less perceived corruption) as canonical, since it matches both
+# the numerical majority and the WHR's documented variable definition.
+# The 3 minority years (2020, 2021, 2023) are corrected with a simple
+# `1 - value` transform, which is exact for a value that was already
+# bounded to [0, 1] (confirmed: min/max for all three flip years fall
+# within [0.08, 0.94]) and a true polarity inversion rather than a
+# different measurement scale. This is a directional correction, not a
+# distributional one -- the flipped years' absolute levels don't perfectly
+# match the majority years' after inversion (e.g. Denmark ~0.81 post-fix
+# vs ~0.41 in majority years), so cross-year comparisons on this column
+# should be read as "same direction, not perfectly re-scaled."
+CORRUPTION_PERCEPTION_COLUMN = "Corruption Perception"
+CORRUPTION_PERCEPTION_FLIP_YEARS = {2020, 2021, 2023}
+CORRUPTION_PERCEPTION_NOTE = (
+    "Direction-corrected: 2020/2021/2023 originally used the opposite "
+    "polarity from every other year (verified against countries with "
+    "stable, well-known real-world corruption levels) and were inverted "
+    "via 1 - value to match. Higher value = LESS perceived corruption "
+    "(more trust), consistent across all years after this fix -- but the "
+    "correction is directional only, not a full distributional rescale. "
+    "See cleaning.py normalize_corruption_perception_direction for the "
+    "investigation and its limitations."
+)
+
 
 @dataclass
 class CleaningReport:
@@ -156,6 +214,9 @@ class CleaningReport:
     life_expectancy_rows_rescaled: int = 0
     life_expectancy_before: dict = field(default_factory=dict)
     life_expectancy_after: dict = field(default_factory=dict)
+    corruption_perception_rows_inverted: int = 0
+    corruption_perception_before: dict = field(default_factory=dict)
+    corruption_perception_after: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         """Return a JSON-serializable dict representation."""
@@ -183,6 +244,13 @@ class CleaningReport:
                 "before": self.life_expectancy_before,
                 "after": self.life_expectancy_after,
                 "note": LIFE_EXPECTANCY_NOTE,
+            },
+            "corruption_perception": {
+                "flip_years": sorted(CORRUPTION_PERCEPTION_FLIP_YEARS),
+                "rows_inverted": self.corruption_perception_rows_inverted,
+                "before": self.corruption_perception_before,
+                "after": self.corruption_perception_after,
+                "note": CORRUPTION_PERCEPTION_NOTE,
             },
         }
 
@@ -348,8 +416,58 @@ def normalize_life_expectancy(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return cleaned, stats
 
 
+def normalize_corruption_perception_direction(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Invert the flipped-polarity ``Corruption Perception`` years.
+
+    See the ``CORRUPTION_PERCEPTION_NOTE`` / ASSUMPTION comment above for
+    the full investigation and rationale. In short: rows from
+    ``CORRUPTION_PERCEPTION_FLIP_YEARS`` (2020, 2021, 2023) use the
+    opposite polarity from every other year -- confirmed against countries
+    with stable, well-known real-world corruption levels -- and are
+    corrected with ``1 - value``. Missing values are left as NaN (not
+    imputed), consistent with the rest of this module.
+
+    Args:
+        df: Input DataFrame with ``Corruption Perception`` and ``Year``
+            columns.
+
+    Returns:
+        A tuple of (cleaned DataFrame, stats dict with before/after
+        distribution stats and rows inverted).
+    """
+    column = CORRUPTION_PERCEPTION_COLUMN
+    before_stats = _distribution_stats(df[column])
+
+    flip_mask = df["Year"].isin(CORRUPTION_PERCEPTION_FLIP_YEARS)
+    rows_inverted = int(flip_mask.sum())
+
+    cleaned = df.copy()
+    if rows_inverted:
+        cleaned.loc[flip_mask, column] = 1 - cleaned.loc[flip_mask, column]
+
+    after_stats = _distribution_stats(cleaned[column])
+
+    logger.info(
+        "Corruption Perception direction fix: %d rows (years %s) inverted via "
+        "1 - value. Before: mean=%s median=%s min=%s max=%s. "
+        "After: mean=%s median=%s min=%s max=%s.",
+        rows_inverted,
+        sorted(CORRUPTION_PERCEPTION_FLIP_YEARS),
+        before_stats["mean"], before_stats["median"], before_stats["min"], before_stats["max"],
+        after_stats["mean"], after_stats["median"], after_stats["min"], after_stats["max"],
+    )
+
+    stats = {
+        "rows_inverted": rows_inverted,
+        "before": before_stats,
+        "after": after_stats,
+    }
+    return cleaned, stats
+
+
 def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
-    """Run the full cleaning pipeline: region, country, then Life Expectancy scale.
+    """Run the full cleaning pipeline: region, country, Life Expectancy scale,
+    then Corruption Perception direction.
 
     Args:
         df: Raw DataFrame as loaded from the source CSV.
@@ -363,10 +481,11 @@ def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
     region_cleaned, region_stats = normalize_regions(df)
     country_cleaned, country_stats = normalize_countries(region_cleaned)
     life_expectancy_cleaned, life_expectancy_stats = normalize_life_expectancy(country_cleaned)
+    corruption_cleaned, corruption_stats = normalize_corruption_perception_direction(life_expectancy_cleaned)
 
     report = CleaningReport(
         rows_before=rows_before,
-        rows_after=len(life_expectancy_cleaned),
+        rows_after=len(corruption_cleaned),
         region_distinct_before=region_stats["distinct_before"],
         region_distinct_after=region_stats["distinct_after"],
         region_labels_normalized=region_stats["labels_normalized"],
@@ -382,6 +501,9 @@ def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
         life_expectancy_rows_rescaled=life_expectancy_stats["rows_rescaled"],
         life_expectancy_before=life_expectancy_stats["before"],
         life_expectancy_after=life_expectancy_stats["after"],
+        corruption_perception_rows_inverted=corruption_stats["rows_inverted"],
+        corruption_perception_before=corruption_stats["before"],
+        corruption_perception_after=corruption_stats["after"],
     )
 
-    return life_expectancy_cleaned, report
+    return corruption_cleaned, report

@@ -16,6 +16,10 @@ fixed -- see CLAUDE.md and ``cleaning.py``):
       surfaces these).
     - Near-duplicate ``Region`` labels and ``Country`` name drift/footnote
       markers across source years -- normalized by ``cleaning.py``.
+    - ``Life Expectancy`` mixed a raw-years and a 0-1 normalized-index
+      representation across years -- rescaled by ``cleaning.py``.
+    - ``Corruption Perception`` used opposite polarity in 2020/2021/2023
+      versus every other year -- direction-corrected by ``cleaning.py``.
     - Source years used inconsistent schemas/decimal formats, normalized
       during preparation.
 """
@@ -27,7 +31,14 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from data.cleaning import LIFE_EXPECTANCY_COLUMN, LIFE_EXPECTANCY_NOTE, CleaningReport, clean_dataset
+from data.cleaning import (
+    CORRUPTION_PERCEPTION_COLUMN,
+    CORRUPTION_PERCEPTION_NOTE,
+    LIFE_EXPECTANCY_COLUMN,
+    LIFE_EXPECTANCY_NOTE,
+    CleaningReport,
+    clean_dataset,
+)
 from data.schema import ColumnProfile, DatasetSchema
 
 DEFAULT_TABLE_NAME = "happiness"
@@ -39,9 +50,10 @@ SAMPLE_VALUES_PER_COLUMN = 5
 
 # Column-level clarifications injected into the schema so downstream
 # consumers (LLM prompt context, UI) don't misread a cleaned column's
-# units. Currently only Life Expectancy needs this -- see cleaning.py.
+# units/direction -- see cleaning.py for the underlying fixes.
 COLUMN_NOTES: dict[str, str] = {
     LIFE_EXPECTANCY_COLUMN: LIFE_EXPECTANCY_NOTE,
+    CORRUPTION_PERCEPTION_COLUMN: CORRUPTION_PERCEPTION_NOTE,
 }
 
 

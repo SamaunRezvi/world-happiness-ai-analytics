@@ -32,9 +32,17 @@ def main() -> None:
     print(f"Distinct Country labels: {raw_df['Country'].nunique(dropna=True)}")
     print("\nLife Expectancy min/max by Year (raw — shows the two-scale mismatch):")
     print(raw_df.groupby("Year")["Life Expectancy"].agg(["min", "max", "mean"]).to_string())
+    print("\nCorruption Perception mean by Year, for known-stable countries (raw — shows the direction flip):")
+    anchor_countries = ["Denmark", "Finland", "Venezuela", "Afghanistan"]
+    print(
+        raw_df[raw_df["Country"].isin(anchor_countries)]
+        .pivot_table(index="Country", columns="Year", values="Corruption Perception")
+        .round(3)
+        .to_string()
+    )
 
     print("\n" + "=" * 80)
-    print("A3: CLEANING — APPLYING PIPELINE (region + country + Life Expectancy scale)")
+    print("A3: CLEANING — APPLYING PIPELINE (region + country + Life Expectancy scale + Corruption Perception direction)")
     print("=" * 80)
     connection, cleaning_report = load_dataset()
     print(json.dumps(cleaning_report.to_dict(), indent=2, default=str))
@@ -48,6 +56,13 @@ def main() -> None:
     print(f"Distinct Country labels: {cleaned_df['Country'].nunique(dropna=True)}")
     print("\nLife Expectancy min/max by Year (after rescaling — should now all be ~0-1):")
     print(cleaned_df.groupby("Year")["Life Expectancy"].agg(["min", "max", "mean"]).to_string())
+    print("\nCorruption Perception mean by Year, for known-stable countries (after fix — Denmark/Finland should stay high, Venezuela/Afghanistan low, in every year):")
+    print(
+        cleaned_df[cleaned_df["Country"].isin(anchor_countries)]
+        .pivot_table(index="Country", columns="Year", values="Corruption Perception")
+        .round(3)
+        .to_string()
+    )
 
     print("\n" + "=" * 80)
     print("A1: SCHEMA INSPECTION (post-cleaning)")

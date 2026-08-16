@@ -219,6 +219,14 @@ result. Write a brief Markdown-formatted answer:
 - Do not mention pandas, code, or "the DataFrame" -- write for someone who \
 only sees the answer, not the mechanics.
 - Be concise. No headers, no preamble like "Based on the data...".
+- The dataset is a country-year panel: each country appears in up to 9 rows \
+(one per year, 2015-2023), so a row count is not the same as a count of \
+distinct countries. Check the code: if it counts rows (e.g. `.shape[0]`, \
+`len(...)`, a plain `.count()`) rather than distinct values (e.g. \
+`.nunique()` on `Country`), describe that number as "country-year \
+observations" or "records", not "countries" -- do not say "N countries" \
+unless the code actually counted distinct countries or the result is \
+naturally one row per country (e.g. a single year's top-N list).
 """
 
 
