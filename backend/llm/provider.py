@@ -12,12 +12,20 @@ Selection is via the ``LLM_PROVIDER`` environment variable (``"ollama"`` or
 ``"anthropic"``, default ``"ollama"`` for local dev), read through
 ``get_provider()``. All configuration is environment-variable driven per
 CLAUDE.md standing rule 4 (secrets belong in ``.env``, never hardcoded).
+
+``generate`` returns a structured ``LLMResponse`` rather than a bare string
+(Task B5): reliable truncation detection depends on provider-specific
+signals (Ollama's ``done_reason``, Anthropic's ``stop_reason``) that only
+this layer can see, and per-call timing here is what a future "elapsed
+time" loading indicator in the UI would poll.
 """
 
 from __future__ import annotations
 
 import abc
 import os
+import time
+from dataclasses import dataclass
 
 import anthropic
 import requests
@@ -36,11 +44,30 @@ class LLMProviderError(RuntimeError):
     """Raised when a provider is unreachable, misconfigured, or errors."""
 
 
+@dataclass
+class LLMResponse:
+    """A provider's completion, plus the reliability signals Task B5 needs.
+
+    ``truncated`` and ``elapsed_seconds`` come from the provider itself
+    (stop/done reason, wall-clock timing around the request) -- they can't
+    be reconstructed after the fact from the text alone.
+    """
+
+    text: str
+    truncated: bool
+    elapsed_seconds: float
+
+    @property
+    def is_empty(self) -> bool:
+        """True if the response has no usable text."""
+        return not self.text or not self.text.strip()
+
+
 class LLMProvider(abc.ABC):
     """Common interface every LLM backend implements."""
 
     @abc.abstractmethod
-    def generate(self, prompt: str, system: str | None = None, max_tokens: int = 1024) -> str:
+    def generate(self, prompt: str, system: str | None = None, max_tokens: int = 1024) -> LLMResponse:
         """Generate a text completion for ``prompt``.
 
         Args:
@@ -49,7 +76,7 @@ class LLMProvider(abc.ABC):
             max_tokens: Upper bound on generated tokens.
 
         Returns:
-            The model's text response.
+            An ``LLMResponse`` with the text, a truncation flag, and elapsed time.
 
         Raises:
             LLMProviderError: If the provider is unreachable or misconfigured,
@@ -78,7 +105,7 @@ class OllamaProvider(LLMProvider):
         self.host = (host or os.environ.get("OLLAMA_HOST", DEFAULT_OLLAMA_HOST)).rstrip("/")
         self.model = model or os.environ.get("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
 
-    def generate(self, prompt: str, system: str | None = None, max_tokens: int = 1024) -> str:
+    def generate(self, prompt: str, system: str | None = None, max_tokens: int = 1024) -> LLMResponse:
         """Send a completion request to the local Ollama server.
 
         Raises:
@@ -94,6 +121,7 @@ class OllamaProvider(LLMProvider):
         if system:
             payload["system"] = system
 
+        start = time.perf_counter()
         try:
             response = requests.post(f"{self.host}/api/generate", json=payload, timeout=120)
         except requests.exceptions.ConnectionError as exc:
@@ -106,6 +134,7 @@ class OllamaProvider(LLMProvider):
             raise LLMProviderError(
                 f"Ollama at {self.host} did not respond within the timeout."
             ) from exc
+        elapsed_seconds = time.perf_counter() - start
 
         if response.status_code == 404:
             raise LLMProviderError(
@@ -118,7 +147,11 @@ class OllamaProvider(LLMProvider):
             raise LLMProviderError(f"Ollama request failed: {exc}") from exc
 
         data = response.json()
-        return data.get("response", "").strip()
+        # Ollama sets done_reason="length" when generation stopped because
+        # num_predict (our max_tokens) was hit rather than the model
+        # naturally finishing -- the truncation signal Task B5 needs.
+        truncated = data.get("done_reason") == "length"
+        return LLMResponse(text=data.get("response", "").strip(), truncated=truncated, elapsed_seconds=elapsed_seconds)
 
 
 class AnthropicProvider(LLMProvider):
@@ -147,7 +180,7 @@ class AnthropicProvider(LLMProvider):
         self.model = model or os.environ.get("ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL)
         self._client = anthropic.Anthropic(api_key=self.api_key)
 
-    def generate(self, prompt: str, system: str | None = None, max_tokens: int = 1024) -> str:
+    def generate(self, prompt: str, system: str | None = None, max_tokens: int = 1024) -> LLMResponse:
         """Send a completion request to the Claude API.
 
         Raises:
@@ -162,6 +195,7 @@ class AnthropicProvider(LLMProvider):
         if system:
             kwargs["system"] = system
 
+        start = time.perf_counter()
         try:
             response = self._client.messages.create(**kwargs)
         except anthropic.AuthenticationError as exc:
@@ -169,14 +203,21 @@ class AnthropicProvider(LLMProvider):
                 "Anthropic API key was rejected. Check ANTHROPIC_API_KEY in backend/.env."
             ) from exc
         except anthropic.APIConnectionError as exc:
+            # Covers network failures and request timeouts (the SDK raises
+            # APITimeoutError, a subclass of APIConnectionError).
             raise LLMProviderError(f"Could not reach the Anthropic API: {exc}") from exc
         except anthropic.APIStatusError as exc:
             raise LLMProviderError(
                 f"Anthropic API error ({exc.status_code}): {exc.message}"
             ) from exc
+        elapsed_seconds = time.perf_counter() - start
 
         text_blocks = [block.text for block in response.content if block.type == "text"]
-        return "".join(text_blocks).strip()
+        text = "".join(text_blocks).strip()
+        # stop_reason == "max_tokens" means the response was cut off by our
+        # max_tokens cap rather than the model finishing naturally.
+        truncated = response.stop_reason == "max_tokens"
+        return LLMResponse(text=text, truncated=truncated, elapsed_seconds=elapsed_seconds)
 
 
 def get_provider() -> LLMProvider:

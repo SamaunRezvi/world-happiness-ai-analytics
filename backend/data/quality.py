@@ -121,6 +121,22 @@ class DataQualityReport:
         }
 
 
+def _iqr_bounds(series: pd.Series) -> tuple[float, float, float, float, float]:
+    """Compute Tukey's-fences IQR bounds for a (already NaN-dropped) series.
+
+    Shared by ``profile_dataset`` (outlier counts) and ``get_outlier_rows``
+    (actual flagged rows, for Task B3's Anomaly/Outlier Report) so the
+    bound calculation is defined once.
+
+    Returns:
+        A tuple of (q1, q3, iqr, lower_bound, upper_bound).
+    """
+    q1 = float(series.quantile(0.25))
+    q3 = float(series.quantile(0.75))
+    iqr = q3 - q1
+    return q1, q3, iqr, q1 - 1.5 * iqr, q3 + 1.5 * iqr
+
+
 def profile_dataset(
     connection: duckdb.DuckDBPyConnection,
     table_name: str = DEFAULT_TABLE_NAME,
@@ -178,12 +194,7 @@ def profile_dataset(
         if series.empty:
             continue
 
-        q1 = float(series.quantile(0.25))
-        q3 = float(series.quantile(0.75))
-        iqr = q3 - q1
-        lower_bound = q1 - 1.5 * iqr
-        upper_bound = q3 + 1.5 * iqr
-
+        q1, q3, iqr, lower_bound, upper_bound = _iqr_bounds(series)
         outlier_mask = (series < lower_bound) | (series > upper_bound)
         outlier_count = int(outlier_mask.sum())
         outlier_percentage = round((outlier_count / row_count) * 100, 2) if row_count else 0.0
@@ -207,6 +218,47 @@ def profile_dataset(
         duplicate_percentage=duplicate_percentage,
         columns=columns,
         outliers=outliers,
+    )
+
+
+def get_outlier_rows(
+    connection: duckdb.DuckDBPyConnection,
+    column: str,
+    table_name: str = DEFAULT_TABLE_NAME,
+    id_columns: tuple[str, ...] = ("Country", "Year", "Region"),
+) -> pd.DataFrame:
+    """Return the actual rows flagged as IQR outliers for one numeric column.
+
+    Reuses the same ``_iqr_bounds`` calculation as ``profile_dataset`` --
+    Task B3's Anomaly/Outlier Report needs the specific flagged
+    country-year rows (not just a count) to hand to the LLM for narrative
+    explanation.
+
+    Args:
+        connection: Open DuckDB connection containing ``table_name``.
+        column: Numeric column to check for outliers.
+        table_name: Name of the table to query.
+        id_columns: Identifying columns to include alongside the value.
+
+    Returns:
+        A DataFrame of ``id_columns + [column, "deviation_from_median"]``
+        for every flagged row, sorted by absolute deviation (largest
+        first). Empty if the column has no non-null values.
+    """
+    df = connection.execute(f"SELECT * FROM {table_name}").df()
+    series = df[column].dropna()
+    if series.empty:
+        return pd.DataFrame(columns=[*id_columns, column, "deviation_from_median"])
+
+    _q1, _q3, _iqr, lower_bound, upper_bound = _iqr_bounds(series)
+    median = float(series.median())
+
+    outlier_mask = (df[column] < lower_bound) | (df[column] > upper_bound)
+    flagged = df.loc[outlier_mask, [*id_columns, column]].copy()
+    flagged["deviation_from_median"] = (flagged[column] - median).round(4)
+
+    return flagged.reindex(flagged["deviation_from_median"].abs().sort_values(ascending=False).index).reset_index(
+        drop=True
     )
 
 

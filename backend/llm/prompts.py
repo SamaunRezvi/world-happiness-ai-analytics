@@ -207,6 +207,36 @@ Error:
 """
 
 
+def format_history_context(history: list[tuple[str, str]] | None) -> str:
+    """Render recent Q&A history as a prompt-prefix block (Task B4).
+
+    Prepended to both the initial code-generation question and the retry
+    message so a follow-up like "what about just for 2023?" can be
+    resolved against the prior question's implied filter (e.g. a region)
+    even if the retry path is hit.
+
+    Args:
+        history: Recent (question, answer) pairs from ``ConversationMemory
+            .get_history()``, oldest first. ``None`` or empty -> no block.
+
+    Returns:
+        The context block (ending in a separator), or ``""`` if there is
+        no history to include.
+    """
+    if not history:
+        return ""
+    turns = "\n\n".join(f"Q: {question}\nA: {answer}" for question, answer in history)
+    return f"""Recent conversation history (use this to resolve references like \
+"that region", "what about...", or a filter implied by a previous question -- \
+but if the current question stands on its own, answer it directly):
+
+{turns}
+
+---
+
+"""
+
+
 def build_formatting_system_prompt() -> str:
     """Build the system prompt for Phase 3 (Markdown result formatting)."""
     return """You are a data analyst writing a short answer for a non-technical \
