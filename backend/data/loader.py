@@ -1,15 +1,21 @@
 """Data loading and schema inspection for the World Happiness dataset.
 
-Loads the World Happiness Report (2015-2023) CSV into an in-memory DuckDB
-table and exposes a schema inspection function that produces structured
-metadata (column names, dtypes, null counts, unique counts, sample values)
-suitable for injection into an LLM system prompt (see Task B1 in CLAUDE.md).
+Loads the World Happiness Report (2015-2023) CSV, applies the documented
+cleaning pipeline (see ``cleaning.py``), and serves the result from an
+in-memory DuckDB table. Also exposes a schema inspection function that
+produces structured metadata (column names, dtypes, null counts, unique
+counts, sample values) suitable for injection into an LLM system prompt
+(see Task B1 in CLAUDE.md).
 
 Known data quality issues in the source CSV (documented, not silently
-fixed -- see CLAUDE.md):
+fixed -- see CLAUDE.md and ``cleaning.py``):
     - 28 rows have a missing ``Region`` (small territories absent from the
-      region-mapping source in certain years).
-    - 1-2 rows have missing numeric values.
+      region-mapping source in certain years) -- left as NULL, not imputed.
+    - 1-2 rows have missing numeric values per metric column -- left as
+      NULL, not imputed (see ``quality.py`` for the profiling that
+      surfaces these).
+    - Near-duplicate ``Region`` labels and ``Country`` name drift/footnote
+      markers across source years -- normalized by ``cleaning.py``.
     - Source years used inconsistent schemas/decimal formats, normalized
       during preparation.
 """
@@ -19,7 +25,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import duckdb
+import pandas as pd
 
+from data.cleaning import CleaningReport, clean_dataset
 from data.schema import ColumnProfile, DatasetSchema
 
 DEFAULT_TABLE_NAME = "happiness"
@@ -30,18 +38,17 @@ DEFAULT_CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "world_happine
 SAMPLE_VALUES_PER_COLUMN = 5
 
 
-def load_dataset(
-    csv_path: Path | str = DEFAULT_CSV_PATH,
-    table_name: str = DEFAULT_TABLE_NAME,
-) -> duckdb.DuckDBPyConnection:
-    """Load the World Happiness CSV into a fresh in-memory DuckDB connection.
+def load_raw_dataframe(csv_path: Path | str = DEFAULT_CSV_PATH) -> pd.DataFrame:
+    """Read the source CSV into a DataFrame with no cleaning applied.
+
+    Exposed separately so callers (e.g. the quality profiler, verification
+    scripts) can compare pre- and post-cleaning state side by side.
 
     Args:
         csv_path: Path to the source CSV file.
-        table_name: Name to give the resulting DuckDB table.
 
     Returns:
-        An open DuckDB connection with ``table_name`` populated from the CSV.
+        The raw DataFrame, exactly as read from disk.
 
     Raises:
         FileNotFoundError: If ``csv_path`` does not exist.
@@ -49,16 +56,45 @@ def load_dataset(
     csv_path = Path(csv_path)
     if not csv_path.exists():
         raise FileNotFoundError(f"Dataset CSV not found at: {csv_path}")
+    return pd.read_csv(csv_path)
+
+
+def load_dataset(
+    csv_path: Path | str = DEFAULT_CSV_PATH,
+    table_name: str = DEFAULT_TABLE_NAME,
+    apply_cleaning: bool = True,
+) -> tuple[duckdb.DuckDBPyConnection, CleaningReport | None]:
+    """Load the World Happiness CSV into a fresh in-memory DuckDB connection.
+
+    Args:
+        csv_path: Path to the source CSV file.
+        table_name: Name to give the resulting DuckDB table.
+        apply_cleaning: If True (default), runs the documented cleaning
+            pipeline (region/country normalization) before loading into
+            DuckDB. If False, loads the raw, unmodified CSV -- useful for
+            before/after comparisons.
+
+    Returns:
+        A tuple of (DuckDB connection with ``table_name`` populated,
+        ``CleaningReport`` describing what was changed -- or ``None`` if
+        ``apply_cleaning`` is False).
+
+    Raises:
+        FileNotFoundError: If ``csv_path`` does not exist.
+    """
+    raw_df = load_raw_dataframe(csv_path)
+
+    if apply_cleaning:
+        dataframe, report = clean_dataset(raw_df)
+    else:
+        dataframe, report = raw_df, None
 
     connection = duckdb.connect(database=":memory:")
-    connection.execute(
-        f"""
-        CREATE OR REPLACE TABLE {table_name} AS
-        SELECT * FROM read_csv_auto(?, header=True)
-        """,
-        [str(csv_path)],
-    )
-    return connection
+    connection.register("_load_source", dataframe)
+    connection.execute(f"CREATE OR REPLACE TABLE {table_name} AS SELECT * FROM _load_source")
+    connection.unregister("_load_source")
+
+    return connection, report
 
 
 def inspect_schema(
@@ -141,6 +177,8 @@ def inspect_schema(
 if __name__ == "__main__":
     import json
 
-    conn = load_dataset()
+    conn, cleaning_report = load_dataset()
     schema = inspect_schema(conn)
     print(json.dumps(schema.to_dict(), indent=2, default=str))
+    if cleaning_report:
+        print(json.dumps(cleaning_report.to_dict(), indent=2, default=str))

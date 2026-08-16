@@ -1,8 +1,9 @@
 """Manual verification script for Task A (data layer).
 
-Runs schema inspection, a direct aggregation query, and a filtered
-aggregation query against the real dataset, printing results and timing
-so Task A1/A2/A4 can be checked by hand before moving on to Task B.
+Runs schema inspection, cleaning (with before/after comparison), data
+quality profiling, and both query engine modes against the real dataset,
+printing results and timing so Task A1/A2/A3/A4 can be checked by hand
+before moving on to Task B.
 
 Usage (from backend/):
     python -m tests.verify_task_a
@@ -13,21 +14,48 @@ from __future__ import annotations
 import json
 import logging
 
-from data.loader import inspect_schema, load_dataset
+from data.loader import inspect_schema, load_dataset, load_raw_dataframe
 from data.query_engine import RangeFilter, run_aggregation, run_filtered_query
+from data.quality import get_quality_summary
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 
 def main() -> None:
-    """Run schema inspection plus both query engine modes and print results."""
-    connection = load_dataset()
-
+    """Run schema inspection, cleaning, quality profiling, and both query modes."""
     print("=" * 80)
-    print("A1: SCHEMA INSPECTION")
+    print("A3: CLEANING — BEFORE STATE (raw CSV, no cleaning)")
+    print("=" * 80)
+    raw_df = load_raw_dataframe()
+    print(f"Rows: {len(raw_df)}")
+    print(f"Distinct Region labels: {raw_df['Region'].nunique(dropna=True)} -> {sorted(raw_df['Region'].dropna().unique().tolist())}")
+    print(f"Distinct Country labels: {raw_df['Country'].nunique(dropna=True)}")
+
+    print("\n" + "=" * 80)
+    print("A3: CLEANING — APPLYING PIPELINE (region + country normalization)")
+    print("=" * 80)
+    connection, cleaning_report = load_dataset()
+    print(json.dumps(cleaning_report.to_dict(), indent=2, default=str))
+
+    print("\n" + "=" * 80)
+    print("A3: CLEANING — AFTER STATE (cleaned table)")
+    print("=" * 80)
+    cleaned_df = connection.execute("SELECT * FROM happiness").df()
+    print(f"Rows: {len(cleaned_df)}")
+    print(f"Distinct Region labels: {cleaned_df['Region'].nunique(dropna=True)} -> {sorted(cleaned_df['Region'].dropna().unique().tolist())}")
+    print(f"Distinct Country labels: {cleaned_df['Country'].nunique(dropna=True)}")
+
+    print("\n" + "=" * 80)
+    print("A1: SCHEMA INSPECTION (post-cleaning)")
     print("=" * 80)
     schema = inspect_schema(connection)
     print(json.dumps(schema.to_dict(), indent=2, default=str))
+
+    print("\n" + "=" * 80)
+    print("A3: DATA QUALITY SUMMARY (missing %, duplicates, IQR outliers, column stats)")
+    print("=" * 80)
+    quality_summary = get_quality_summary(connection, cleaning_report=cleaning_report)
+    print(json.dumps(quality_summary, indent=2, default=str))
 
     print("\n" + "=" * 80)
     print("A2: DIRECT AGGREGATION - mean Happiness Score by Region")
@@ -42,13 +70,13 @@ def main() -> None:
     print(f"SQL: {agg_result.sql}")
 
     print("\n" + "=" * 80)
-    print("A2: FILTERED QUERY - avg Happiness Score by Region, Year >= 2020, Region in (Western Europe, North America)")
+    print("A2: FILTERED QUERY - avg Happiness Score by Region, Year >= 2020, Region in (Western Europe, North America and ANZ)")
     print("=" * 80)
     filtered_result = run_filtered_query(
         connection,
         metrics={"Happiness Score": "mean"},
         group_by=["Region", "Year"],
-        categorical_filters={"Region": ["Western Europe", "North America"]},
+        categorical_filters={"Region": ["Western Europe", "North America and ANZ"]},
         range_filters=[RangeFilter(column="Year", operator="gte", value=2020)],
         order_by="Region",
         descending=False,
