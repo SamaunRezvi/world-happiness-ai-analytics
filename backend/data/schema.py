@@ -22,6 +22,7 @@ class ColumnProfile:
     sample_values: list = field(default_factory=list)
     min_value: float | str | None = None
     max_value: float | str | None = None
+    note: str | None = None
 
     def to_dict(self) -> dict:
         """Return a JSON-serializable dict representation."""

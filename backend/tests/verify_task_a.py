@@ -30,9 +30,11 @@ def main() -> None:
     print(f"Rows: {len(raw_df)}")
     print(f"Distinct Region labels: {raw_df['Region'].nunique(dropna=True)} -> {sorted(raw_df['Region'].dropna().unique().tolist())}")
     print(f"Distinct Country labels: {raw_df['Country'].nunique(dropna=True)}")
+    print("\nLife Expectancy min/max by Year (raw — shows the two-scale mismatch):")
+    print(raw_df.groupby("Year")["Life Expectancy"].agg(["min", "max", "mean"]).to_string())
 
     print("\n" + "=" * 80)
-    print("A3: CLEANING — APPLYING PIPELINE (region + country normalization)")
+    print("A3: CLEANING — APPLYING PIPELINE (region + country + Life Expectancy scale)")
     print("=" * 80)
     connection, cleaning_report = load_dataset()
     print(json.dumps(cleaning_report.to_dict(), indent=2, default=str))
@@ -44,6 +46,8 @@ def main() -> None:
     print(f"Rows: {len(cleaned_df)}")
     print(f"Distinct Region labels: {cleaned_df['Region'].nunique(dropna=True)} -> {sorted(cleaned_df['Region'].dropna().unique().tolist())}")
     print(f"Distinct Country labels: {cleaned_df['Country'].nunique(dropna=True)}")
+    print("\nLife Expectancy min/max by Year (after rescaling — should now all be ~0-1):")
+    print(cleaned_df.groupby("Year")["Life Expectancy"].agg(["min", "max", "mean"]).to_string())
 
     print("\n" + "=" * 80)
     print("A1: SCHEMA INSPECTION (post-cleaning)")
@@ -56,6 +60,14 @@ def main() -> None:
     print("=" * 80)
     quality_summary = get_quality_summary(connection, cleaning_report=cleaning_report)
     print(json.dumps(quality_summary, indent=2, default=str))
+
+    print("\n" + "-" * 80)
+    print("A3: Life Expectancy IQR outlier bounds — confirm no longer blown out")
+    print("-" * 80)
+    life_expectancy_outliers = next(
+        o for o in quality_summary["quality"]["outliers"] if o["column"] == "Life Expectancy"
+    )
+    print(json.dumps(life_expectancy_outliers, indent=2))
 
     print("\n" + "=" * 80)
     print("A2: DIRECT AGGREGATION - mean Happiness Score by Region")

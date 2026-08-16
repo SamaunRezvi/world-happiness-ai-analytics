@@ -5,7 +5,7 @@ standing rule 2 ("no hardcoded data or fake results") and the project note
 "document these, don't silently fix" -- so cleaning decisions are visible,
 reproducible, and citable in the written report (Section 5: Task A).
 
-Two cleaning steps are implemented:
+Three cleaning steps are implemented:
 
 1. ``normalize_regions`` -- collapses near-duplicate ``Region`` labels caused
    by (a) inconsistent spelling across source years and (b) a genuine
@@ -16,6 +16,12 @@ Two cleaning steps are implemented:
    the 2022 source year, reconciles country-name spelling drift across
    years (e.g. renamed/re-spelled countries), and drops a single corrupt
    placeholder row that carries no usable data.
+3. ``normalize_life_expectancy`` -- reconciles a scale mismatch where
+   2020/2021/2023 report ``Life Expectancy`` in raw years (~45-85) while
+   2015-2019/2022 report it as a 0-1 normalized index. See the ASSUMPTION
+   note on ``normalize_life_expectancy`` for the exact, deliberately
+   simplified rescaling method used and why -- this must be quoted
+   verbatim in the report's Task A section and limitations section.
 
 Missing numeric values (1-2 rows per metric column) are deliberately **not**
 imputed here -- see the module docstring rationale in ``quality.py``.
@@ -90,6 +96,44 @@ COUNTRY_NORMALIZATION_MAP: dict[str, str] = {
 # country-based chart or filter.
 INVALID_COUNTRY_VALUES = {"xx"}
 
+# --------------------------------------------------------------------------
+# Life Expectancy scale reconciliation
+# --------------------------------------------------------------------------
+# Per-year MIN/MAX of "Life Expectancy" showed two incompatible scales:
+#   2015: [0.0, 1.03]   2016: [0.0, 0.95]   2017: [0.0, 0.95]
+#   2018: [0.0, 1.03]   2019: [0.0, 1.14]   2022: [0.0, 0.94]
+#   2020: [45.2, 76.8]  2021: [48.5, 77.0]  2023: [51.5, 77.3]
+# 2015-2019 and 2022 use WHR's usual 0-1 "normalized contribution to
+# happiness" index; 2020/2021/2023 report literal life expectancy in
+# years. A single fixed threshold cleanly separates the two: every
+# normalized-index value in the dataset is < 1.15, every raw-years value
+# is > 45, so any threshold in between works.
+LIFE_EXPECTANCY_RAW_YEARS_THRESHOLD = 5.0
+
+# ASSUMPTION -- quote verbatim in the report (Task A section + limitations):
+# We do not attempt to reproduce the World Happiness Report's original
+# years -> index formula, because that formula depends on a benchmark
+# constant (WHR historically used a fixed reference life expectancy) that
+# is not published alongside this derived dataset and cannot be verified.
+# Instead, every raw-years row is divided by the maximum raw-years value
+# observed in THIS dataset (computed at runtime, not a hardcoded literal --
+# logged by normalize_life_expectancy on every run so it always reflects
+# the actual data; observed to be 77.28, from a 2023 row, at the time this
+# was written). This produces an internally consistent 0-1 scale across
+# all 9 years and resolves the bimodal mean/median split, but the result
+# is a dataset-relative rescale, not WHR's official life-expectancy
+# contribution score -- it should be read as a "normalized life
+# expectancy index (0-1)" for this project, not literal WHR methodology.
+LIFE_EXPECTANCY_COLUMN = "Life Expectancy"
+LIFE_EXPECTANCY_NOTE = (
+    "Normalized life expectancy index (0-1 scale), NOT literal years. "
+    "Source mixed raw-years (2020/2021/2023) and 0-1 normalized-index "
+    "(2015-2019/2022) representations; raw-years rows were rescaled by "
+    "dividing by the dataset's observed max raw-years value so the whole "
+    "column is on one consistent 0-1 scale. See cleaning.py "
+    "normalize_life_expectancy for the exact method and its limitations."
+)
+
 
 @dataclass
 class CleaningReport:
@@ -108,6 +152,10 @@ class CleaningReport:
     country_rows_affected: int = 0
     invalid_rows_dropped: int = 0
     invalid_row_values: list[str] = field(default_factory=list)
+    life_expectancy_raw_max_years: float | None = None
+    life_expectancy_rows_rescaled: int = 0
+    life_expectancy_before: dict = field(default_factory=dict)
+    life_expectancy_after: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         """Return a JSON-serializable dict representation."""
@@ -129,6 +177,13 @@ class CleaningReport:
             },
             "invalid_rows_dropped": self.invalid_rows_dropped,
             "invalid_row_values": self.invalid_row_values,
+            "life_expectancy": {
+                "raw_max_years_used_as_divisor": self.life_expectancy_raw_max_years,
+                "rows_rescaled": self.life_expectancy_rows_rescaled,
+                "before": self.life_expectancy_before,
+                "after": self.life_expectancy_after,
+                "note": LIFE_EXPECTANCY_NOTE,
+            },
         }
 
 
@@ -228,8 +283,73 @@ def normalize_countries(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     return cleaned, stats
 
 
+def _distribution_stats(series: pd.Series) -> dict:
+    """Compute mean/median/min/max for a numeric series, dropping NaN."""
+    non_null = series.dropna()
+    if non_null.empty:
+        return {"mean": None, "median": None, "min": None, "max": None}
+    return {
+        "mean": round(float(non_null.mean()), 4),
+        "median": round(float(non_null.median()), 4),
+        "min": round(float(non_null.min()), 4),
+        "max": round(float(non_null.max()), 4),
+    }
+
+
+def normalize_life_expectancy(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Rescale raw-years ``Life Expectancy`` rows onto the dataset's 0-1 index scale.
+
+    See the ``LIFE_EXPECTANCY_NOTE`` / ASSUMPTION comment above for the full
+    rationale. In short: rows with a value above
+    ``LIFE_EXPECTANCY_RAW_YEARS_THRESHOLD`` are in raw years, not the 0-1
+    normalized index used elsewhere in the column; they are divided by the
+    maximum raw-years value observed in the dataset so the whole column
+    ends up on one consistent 0-1 scale. Missing values are left as NaN
+    (not imputed), consistent with the rest of this module.
+
+    Args:
+        df: Input DataFrame with a ``Life Expectancy`` column.
+
+    Returns:
+        A tuple of (cleaned DataFrame, stats dict with before/after
+        distribution stats, the raw-max divisor used, and rows rescaled).
+    """
+    column = LIFE_EXPECTANCY_COLUMN
+    before_stats = _distribution_stats(df[column])
+
+    raw_mask = df[column] > LIFE_EXPECTANCY_RAW_YEARS_THRESHOLD
+    rows_rescaled = int(raw_mask.sum())
+
+    cleaned = df.copy()
+    if rows_rescaled:
+        raw_max = float(df.loc[raw_mask, column].max())
+        cleaned.loc[raw_mask, column] = cleaned.loc[raw_mask, column] / raw_max
+    else:
+        raw_max = None
+
+    after_stats = _distribution_stats(cleaned[column])
+
+    logger.info(
+        "Life Expectancy scale normalization: %d rows in raw-years format "
+        "rescaled by dividing by observed max %.4f years. Before: mean=%s "
+        "median=%s min=%s max=%s. After: mean=%s median=%s min=%s max=%s.",
+        rows_rescaled,
+        raw_max if raw_max is not None else float("nan"),
+        before_stats["mean"], before_stats["median"], before_stats["min"], before_stats["max"],
+        after_stats["mean"], after_stats["median"], after_stats["min"], after_stats["max"],
+    )
+
+    stats = {
+        "raw_max_years": raw_max,
+        "rows_rescaled": rows_rescaled,
+        "before": before_stats,
+        "after": after_stats,
+    }
+    return cleaned, stats
+
+
 def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
-    """Run the full cleaning pipeline (region, then country normalization).
+    """Run the full cleaning pipeline: region, country, then Life Expectancy scale.
 
     Args:
         df: Raw DataFrame as loaded from the source CSV.
@@ -242,10 +362,11 @@ def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
 
     region_cleaned, region_stats = normalize_regions(df)
     country_cleaned, country_stats = normalize_countries(region_cleaned)
+    life_expectancy_cleaned, life_expectancy_stats = normalize_life_expectancy(country_cleaned)
 
     report = CleaningReport(
         rows_before=rows_before,
-        rows_after=len(country_cleaned),
+        rows_after=len(life_expectancy_cleaned),
         region_distinct_before=region_stats["distinct_before"],
         region_distinct_after=region_stats["distinct_after"],
         region_labels_normalized=region_stats["labels_normalized"],
@@ -257,6 +378,10 @@ def clean_dataset(df: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
         country_rows_affected=country_stats["rows_affected"],
         invalid_rows_dropped=country_stats["invalid_rows_dropped"],
         invalid_row_values=country_stats["invalid_row_values"],
+        life_expectancy_raw_max_years=life_expectancy_stats["raw_max_years"],
+        life_expectancy_rows_rescaled=life_expectancy_stats["rows_rescaled"],
+        life_expectancy_before=life_expectancy_stats["before"],
+        life_expectancy_after=life_expectancy_stats["after"],
     )
 
-    return country_cleaned, report
+    return life_expectancy_cleaned, report

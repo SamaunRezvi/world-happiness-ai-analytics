@@ -27,7 +27,7 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from data.cleaning import CleaningReport, clean_dataset
+from data.cleaning import LIFE_EXPECTANCY_COLUMN, LIFE_EXPECTANCY_NOTE, CleaningReport, clean_dataset
 from data.schema import ColumnProfile, DatasetSchema
 
 DEFAULT_TABLE_NAME = "happiness"
@@ -36,6 +36,13 @@ DEFAULT_CSV_PATH = Path(__file__).resolve().parents[2] / "data" / "world_happine
 # Number of representative sample (non-null) values to capture per column
 # for LLM prompt context.
 SAMPLE_VALUES_PER_COLUMN = 5
+
+# Column-level clarifications injected into the schema so downstream
+# consumers (LLM prompt context, UI) don't misread a cleaned column's
+# units. Currently only Life Expectancy needs this -- see cleaning.py.
+COLUMN_NOTES: dict[str, str] = {
+    LIFE_EXPECTANCY_COLUMN: LIFE_EXPECTANCY_NOTE,
+}
 
 
 def load_raw_dataframe(csv_path: Path | str = DEFAULT_CSV_PATH) -> pd.DataFrame:
@@ -163,6 +170,7 @@ def inspect_schema(
                 sample_values=sample_values,
                 min_value=min_value,
                 max_value=max_value,
+                note=COLUMN_NOTES.get(name),
             )
         )
 
