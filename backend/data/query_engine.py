@@ -1,10 +1,13 @@
 """Query engine for the World Happiness dataset (Task A2).
 
-Provides two query modes on top of a DuckDB connection:
+Provides three query modes on top of a DuckDB connection:
 
 - ``run_aggregation``: group-by aggregation over one or more metric columns.
 - ``run_filtered_query``: categorical/range filtering followed by an
   aggregation.
+- ``run_row_level_query``: categorical/range filtering with no
+  aggregation -- every column, as-is (Task C3: hands a globally-filtered
+  DataFrame into the Task B sandbox).
 
 Every query logs its execution time in milliseconds (Task A4 requires
 filtered aggregation under 500ms; this module measures that so it can be
@@ -69,6 +72,38 @@ class QueryResult:
 def _quote_identifier(identifier: str) -> str:
     """Double-quote a SQL identifier to safely handle spaces (e.g. column names)."""
     return f'"{identifier}"'
+
+
+def _build_where_clause(
+    categorical_filters: dict[str, list[Any]],
+    range_filters: list[RangeFilter],
+) -> tuple[str, list[Any]]:
+    """Build a parameterized ``WHERE ...`` clause (or ``""``) from filters.
+
+    Shared by ``run_filtered_query`` and ``run_row_level_query`` so the two
+    filter styles (categorical ``IN``, numeric range) are only assembled
+    in one place.
+    """
+    where_clauses: list[str] = []
+    params: list[Any] = []
+
+    for column, values in categorical_filters.items():
+        if not values:
+            continue
+        placeholders = ", ".join("?" for _ in values)
+        where_clauses.append(f"{_quote_identifier(column)} IN ({placeholders})")
+        params.extend(values)
+
+    for range_filter in range_filters:
+        if range_filter.operator not in _RANGE_OPERATORS:
+            raise ValueError(f"Unsupported range operator: {range_filter.operator!r}")
+        sql_op = _RANGE_OPERATORS[range_filter.operator]
+        where_clauses.append(f"{_quote_identifier(range_filter.column)} {sql_op} ?")
+        params.append(range_filter.value)
+
+    if not where_clauses:
+        return "", []
+    return " WHERE " + " AND ".join(where_clauses), params
 
 
 def run_aggregation(
@@ -180,25 +215,8 @@ def run_filtered_query(
     select_clause = ", ".join(select_parts)
     sql = f"SELECT {select_clause} FROM {table_name}"
 
-    where_clauses: list[str] = []
-    params: list[Any] = []
-
-    for column, values in categorical_filters.items():
-        if not values:
-            continue
-        placeholders = ", ".join("?" for _ in values)
-        where_clauses.append(f"{_quote_identifier(column)} IN ({placeholders})")
-        params.extend(values)
-
-    for range_filter in range_filters:
-        if range_filter.operator not in _RANGE_OPERATORS:
-            raise ValueError(f"Unsupported range operator: {range_filter.operator!r}")
-        sql_op = _RANGE_OPERATORS[range_filter.operator]
-        where_clauses.append(f"{_quote_identifier(range_filter.column)} {sql_op} ?")
-        params.append(range_filter.value)
-
-    if where_clauses:
-        sql += " WHERE " + " AND ".join(where_clauses)
+    where_clause, params = _build_where_clause(categorical_filters, range_filters)
+    sql += where_clause
 
     if group_by:
         group_clause = ", ".join(_quote_identifier(col) for col in group_by)
@@ -211,6 +229,33 @@ def run_filtered_query(
     if limit is not None:
         sql += f" LIMIT {int(limit)}"
 
+    return _execute_timed(connection, sql, params)
+
+
+def run_row_level_query(
+    connection: duckdb.DuckDBPyConnection,
+    categorical_filters: dict[str, list[Any]] | None = None,
+    range_filters: list[RangeFilter] | None = None,
+    table_name: str = DEFAULT_TABLE_NAME,
+) -> QueryResult:
+    """Return filtered rows with no aggregation -- every column, as-is.
+
+    Used to hand a globally-filtered DataFrame into the Task B sandbox
+    (Task C3): the AI Assistant tab's natural-language questions should
+    respect the same Region/Country/Year filter panel as every chart,
+    instead of always running against the unfiltered full table.
+
+    Args:
+        connection: Open DuckDB connection.
+        categorical_filters: Mapping of column -> allowed values (SQL ``IN``).
+        range_filters: List of ``RangeFilter`` for numeric range constraints.
+        table_name: Table to query.
+
+    Returns:
+        A ``QueryResult`` with the filtered DataFrame (all columns) and timing info.
+    """
+    where_clause, params = _build_where_clause(categorical_filters or {}, range_filters or [])
+    sql = f"SELECT * FROM {table_name}{where_clause}"
     return _execute_timed(connection, sql, params)
 
 

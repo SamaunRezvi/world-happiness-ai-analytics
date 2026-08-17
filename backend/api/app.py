@@ -16,6 +16,7 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 from data.loader import load_dataset
+from llm.memory import ConversationMemory
 
 load_dotenv()
 
@@ -46,9 +47,19 @@ def create_app() -> Flask:
     app.config["CLEANING_REPORT"] = cleaning_report
     logger.info("Dataset loaded and cleaned: %d rows", cleaning_report.rows_after)
 
+    # Single process-wide conversation memory (Task B4) -- appropriate for
+    # this project's scope (a solo-use local dashboard, not a multi-tenant
+    # service); a real multi-user deployment would key memory per
+    # session/user instead. Reset via POST /api/ai/reset.
+    app.config["CONVERSATION_MEMORY"] = ConversationMemory()
+
+    from api.ai_routes import bp as ai_bp
+    from api.export_routes import bp as export_bp
     from api.routes import bp as api_bp
 
     app.register_blueprint(api_bp)
+    app.register_blueprint(ai_bp)
+    app.register_blueprint(export_bp)
 
     @app.errorhandler(Exception)
     def handle_uncaught_exception(exc: Exception):

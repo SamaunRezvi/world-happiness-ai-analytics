@@ -128,6 +128,7 @@ def run_pipeline(
     connection: duckdb.DuckDBPyConnection,
     table_name: str = DEFAULT_TABLE_NAME,
     memory: ConversationMemory | None = None,
+    dataframe: pd.DataFrame | None = None,
 ) -> PipelineResult:
     """Run one natural-language question through the full 3-phase pipeline.
 
@@ -139,11 +140,17 @@ def run_pipeline(
         question: The user's natural-language question.
         provider: A configured ``LLMProvider`` (Ollama or Anthropic).
         connection: Open DuckDB connection containing the cleaned dataset.
-        table_name: Name of the table to query.
+        table_name: Name of the table to query. Also used to load the
+            schema for prompt context, regardless of whether ``dataframe``
+            overrides what the sandbox actually executes against.
         memory: Optional ``ConversationMemory`` (Task B4). If it has
             stored interactions, they're included as context so follow-up
             questions can be resolved. Not mutated -- the caller decides
             whether/what to add after seeing the result.
+        dataframe: Optional pre-filtered DataFrame to hand to the sandbox
+            instead of the full ``table_name`` table (Task C3: lets the AI
+            Assistant tab respect the dashboard's global filter panel).
+            Falls back to ``SELECT * FROM {table_name}`` when omitted.
 
     Returns:
         A ``PipelineResult`` capturing every phase's output and timing.
@@ -167,7 +174,7 @@ def run_pipeline(
 
     schema = inspect_schema(connection, table_name)
     system_prompt = build_code_generation_system_prompt(schema)
-    df = connection.execute(f"SELECT * FROM {table_name}").df()
+    df = dataframe if dataframe is not None else connection.execute(f"SELECT * FROM {table_name}").df()
     history_context = format_history_context(memory.get_history() if memory else None)
 
     logger.info("Phase 1 (generate): %s", question)

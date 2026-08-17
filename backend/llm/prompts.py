@@ -285,3 +285,35 @@ Code executed:
 Result:
 {result_repr}
 """
+
+
+def build_chart_caption_system_prompt() -> str:
+    """Build the system prompt for the one-sentence AI chart caption (Task C3).
+
+    A separate, much smaller call than Phase 3 formatting: the narrative
+    answer explains the *result* in prose for a reader who may not even
+    look at the chart, while this caption describes what the *chart*
+    specifically shows (its axes/series) for a reader looking at it.
+    """
+    return """You write a single, short caption for a chart in a data \
+dashboard. Given the question that was asked, the chart type, and a preview \
+of the charted data, write ONE sentence (max ~20 words) describing what the \
+chart shows. No preamble, no quotes, no markdown -- just the sentence."""
+
+
+def build_chart_caption_user_message(question: str, chart_type: str, data_preview: str) -> str:
+    """Build the user message for the chart caption call (Task C3).
+
+    Args:
+        question: The original natural-language question.
+        chart_type: The auto-selected chart type (e.g. "bar", "line").
+        data_preview: A short text preview of the charted data.
+
+    Returns:
+        The caption user-message string.
+    """
+    return f"""Question: {question}
+Chart type: {chart_type}
+Data preview:
+{data_preview}
+"""

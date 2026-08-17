@@ -90,6 +90,34 @@ def _parse_metrics_param(name: str = "metrics") -> dict[str, str]:
     return metrics
 
 
+def _filters_from_values(
+    region: list[str] | None,
+    country: list[str] | None,
+    year_min: float | str | None,
+    year_max: float | str | None,
+) -> tuple[dict[str, list], list[RangeFilter]]:
+    """Build categorical/range filters from already-parsed values.
+
+    Shared by the query-string-based endpoints below (``_common_filters``)
+    and the AI Assistant's JSON-body endpoint (``api/ai_routes.py``), so
+    the two request styles (query params vs. JSON) funnel into one place
+    rather than duplicating the Region/Country/Year mapping.
+    """
+    categorical_filters: dict[str, list] = {}
+    if region:
+        categorical_filters["Region"] = region
+    if country:
+        categorical_filters["Country"] = country
+
+    range_filters: list[RangeFilter] = []
+    if year_min is not None:
+        range_filters.append(RangeFilter(column="Year", operator="gte", value=float(year_min)))
+    if year_max is not None:
+        range_filters.append(RangeFilter(column="Year", operator="lte", value=float(year_max)))
+
+    return categorical_filters, range_filters
+
+
 def _common_filters() -> tuple[dict[str, list], list[RangeFilter]]:
     """Parse the shared filter query params (region, country, year_min/max).
 
@@ -97,23 +125,12 @@ def _common_filters() -> tuple[dict[str, list], list[RangeFilter]]:
     multi-select become categorical filters, the year range slider
     becomes two range filters.
     """
-    categorical_filters: dict[str, list] = {}
-    regions = _parse_list_param("region")
-    if regions:
-        categorical_filters["Region"] = regions
-    countries = _parse_list_param("country")
-    if countries:
-        categorical_filters["Country"] = countries
-
-    range_filters: list[RangeFilter] = []
-    year_min = request.args.get("year_min")
-    if year_min is not None:
-        range_filters.append(RangeFilter(column="Year", operator="gte", value=float(year_min)))
-    year_max = request.args.get("year_max")
-    if year_max is not None:
-        range_filters.append(RangeFilter(column="Year", operator="lte", value=float(year_max)))
-
-    return categorical_filters, range_filters
+    return _filters_from_values(
+        region=_parse_list_param("region"),
+        country=_parse_list_param("country"),
+        year_min=request.args.get("year_min"),
+        year_max=request.args.get("year_max"),
+    )
 
 
 @bp.route("/meta")

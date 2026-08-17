@@ -8,8 +8,10 @@
 
 import type {
   AggregateResponse,
+  AiQueryResponse,
   ApiErrorBody,
   CorrelationResponse,
+  ExportPayload,
   FilterState,
   MetaResponse,
   RegressionResponse,
@@ -40,6 +42,47 @@ async function fetchJson<T>(path: string, params?: Record<string, string>): Prom
   }
 
   return response.json() as Promise<T>;
+}
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(`Could not reach the backend at ${API_BASE}. Is the Flask server running?`);
+  }
+
+  if (!response.ok) {
+    const errorBody = (await response.json().catch(() => ({}) as ApiErrorBody)) as ApiErrorBody;
+    throw new Error(errorBody.error ?? `Request failed with status ${response.status}`);
+  }
+
+  return response.json() as Promise<T>;
+}
+
+/** POST that returns a downloadable file (PDF/Word export) instead of JSON. */
+async function postForBlob(path: string, body: unknown): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(`Could not reach the backend at ${API_BASE}. Is the Flask server running?`);
+  }
+
+  if (!response.ok) {
+    const errorBody = (await response.json().catch(() => ({}) as ApiErrorBody)) as ApiErrorBody;
+    throw new Error(errorBody.error ?? `Export failed with status ${response.status}`);
+  }
+
+  return response.blob();
 }
 
 function filtersToParams(filters?: FilterState): Record<string, string> {
@@ -93,4 +136,30 @@ export function fetchCorrelation(filters?: FilterState): Promise<CorrelationResp
 
 export function fetchRegression(x: string, y: string, filters?: FilterState): Promise<RegressionResponse> {
   return fetchJson<RegressionResponse>("/api/data/regression", { x, y, ...filtersToParams(filters) });
+}
+
+/** Task C3: run one natural-language question through the LLM pipeline, filtered by the current global filter state. */
+export function postAiQuery(question: string, filters: FilterState): Promise<AiQueryResponse> {
+  return postJson<AiQueryResponse>("/api/ai/query", {
+    question,
+    region: filters.regions,
+    country: filters.countries,
+    year_min: filters.yearMin,
+    year_max: filters.yearMax,
+  });
+}
+
+/** Task B4/C3: clear the server-side conversation memory (session reset). */
+export function postAiReset(): Promise<{ status: string }> {
+  return postJson<{ status: string }>("/api/ai/reset", {});
+}
+
+/** Task C4: export the current AI Assistant response as a PDF download. */
+export function exportPdf(payload: ExportPayload): Promise<Blob> {
+  return postForBlob("/api/export/pdf", payload);
+}
+
+/** Task C4: export the current AI Assistant response as a Word (.docx) download. */
+export function exportDocx(payload: ExportPayload): Promise<Blob> {
+  return postForBlob("/api/export/docx", payload);
 }
