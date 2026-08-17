@@ -257,6 +257,9 @@ distinct countries. Check the code: if it counts rows (e.g. `.shape[0]`, \
 observations" or "records", not "countries" -- do not say "N countries" \
 unless the code actually counted distinct countries or the result is \
 naturally one row per country (e.g. a single year's top-N list).
+- "GDP per Capita" is a normalized/logged WHR index value, NOT raw \
+dollars. Never prefix it with "$" or format it as currency (e.g. never \
+write "$4,599.31") -- present it as a plain decimal number (e.g. "4.60").
 """
 
 
