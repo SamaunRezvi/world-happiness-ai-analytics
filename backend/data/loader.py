@@ -20,6 +20,10 @@ fixed -- see CLAUDE.md and ``cleaning.py``):
       representation across years -- rescaled by ``cleaning.py``.
     - ``Corruption Perception`` used opposite polarity in 2020/2021/2023
       versus every other year -- direction-corrected by ``cleaning.py``.
+    - ``GDP per Capita`` mixed WHR's native "Logged GDP per capita"
+      (2020/2021/2023) with a regression-derived "contribution to
+      happiness score" on an unrelated ~0-2.2 scale (2015-2019/2022) --
+      rescaled onto the log-GDP scale by ``cleaning.py``.
     - Source years used inconsistent schemas/decimal formats, normalized
       during preparation.
 """
@@ -34,6 +38,8 @@ import pandas as pd
 from data.cleaning import (
     CORRUPTION_PERCEPTION_COLUMN,
     CORRUPTION_PERCEPTION_NOTE,
+    GDP_PER_CAPITA_COLUMN,
+    GDP_PER_CAPITA_NOTE,
     LIFE_EXPECTANCY_COLUMN,
     LIFE_EXPECTANCY_NOTE,
     CleaningReport,
@@ -54,6 +60,7 @@ SAMPLE_VALUES_PER_COLUMN = 5
 COLUMN_NOTES: dict[str, str] = {
     LIFE_EXPECTANCY_COLUMN: LIFE_EXPECTANCY_NOTE,
     CORRUPTION_PERCEPTION_COLUMN: CORRUPTION_PERCEPTION_NOTE,
+    GDP_PER_CAPITA_COLUMN: GDP_PER_CAPITA_NOTE,
 }
 
 

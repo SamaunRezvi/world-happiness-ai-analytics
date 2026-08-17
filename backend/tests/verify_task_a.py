@@ -40,9 +40,19 @@ def main() -> None:
         .round(3)
         .to_string()
     )
+    print("\nGDP per Capita min/max by Year (raw — shows the two-scale mismatch):")
+    print(raw_df.groupby("Year")["GDP per Capita"].agg(["min", "max", "mean"]).to_string())
+    print("\nGDP per Capita by Year, for reference countries with known real-world GDP (raw — shows the scale gap):")
+    gdp_reference_countries = ["Luxembourg", "Norway", "Denmark", "United States", "Burundi", "Niger", "Sierra Leone"]
+    print(
+        raw_df[raw_df["Country"].isin(gdp_reference_countries)]
+        .pivot_table(index="Country", columns="Year", values="GDP per Capita")
+        .round(3)
+        .to_string()
+    )
 
     print("\n" + "=" * 80)
-    print("A3: CLEANING — APPLYING PIPELINE (region + country + Life Expectancy scale + Corruption Perception direction)")
+    print("A3: CLEANING — APPLYING PIPELINE (region + country + Life Expectancy scale + Corruption Perception direction + GDP per Capita scale)")
     print("=" * 80)
     connection, cleaning_report = load_dataset()
     print(json.dumps(cleaning_report.to_dict(), indent=2, default=str))
@@ -60,6 +70,15 @@ def main() -> None:
     print(
         cleaned_df[cleaned_df["Country"].isin(anchor_countries)]
         .pivot_table(index="Country", columns="Year", values="Corruption Perception")
+        .round(3)
+        .to_string()
+    )
+    print("\nGDP per Capita min/max by Year (after rescaling — should now be one consistent log-GDP scale across all 9 years):")
+    print(cleaned_df.groupby("Year")["GDP per Capita"].agg(["min", "max", "mean"]).to_string())
+    print("\nGDP per Capita by Year, for reference countries (after fix — should now be continuous across years, not a jump at 2020/2021/2023):")
+    print(
+        cleaned_df[cleaned_df["Country"].isin(gdp_reference_countries)]
+        .pivot_table(index="Country", columns="Year", values="GDP per Capita")
         .round(3)
         .to_string()
     )

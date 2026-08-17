@@ -58,7 +58,7 @@ export function TimeSeriesDualAxis() {
   return (
     <ChartContainer
       title="Happiness Score vs. GDP per Capita Over Time"
-      subtitle="GDP per Capita is a normalized WHR index (not raw dollars)."
+      subtitle="GDP per Capita is logged GDP per capita (ln of real GDP, PPP-adjusted), not raw dollars."
       loading={loading}
       error={error}
     >

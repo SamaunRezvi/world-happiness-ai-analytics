@@ -40,8 +40,8 @@ export function ScatterRegression() {
       title={`${X_COLUMN} vs. ${Y_COLUMN}`}
       subtitle={
         data
-          ? `n=${data.n} · R²=${data.r_squared.toFixed(3)} · GDP per Capita is a normalized index, not raw dollars.`
-          : "GDP per Capita is a normalized WHR index, not raw dollars."
+          ? `n=${data.n} · R²=${data.r_squared.toFixed(3)} · GDP per Capita is logged GDP per capita, not raw dollars.`
+          : "GDP per Capita is logged GDP per capita (ln of real GDP), not raw dollars."
       }
       loading={loading}
       error={error}
@@ -82,7 +82,7 @@ export function ScatterRegression() {
           ]}
           layout={{
             ...baseLayout(),
-            xaxis: { ...baseLayout().xaxis, title: { text: `${X_COLUMN} (normalized index)` } },
+            xaxis: { ...baseLayout().xaxis, title: { text: `${X_COLUMN} (log scale)` } },
             yaxis: { ...baseLayout().yaxis, title: { text: Y_COLUMN } },
             legend: { ...baseLayout().legend, orientation: "h", y: -0.25 },
           }}
