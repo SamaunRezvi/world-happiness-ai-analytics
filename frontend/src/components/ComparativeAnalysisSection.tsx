@@ -56,7 +56,19 @@ function GroupEditor({
       </label>
       <select
         value={value.region}
-        onChange={(e) => onChange({ ...value, region: e.target.value })}
+        onChange={(e) => {
+          const newRegion = e.target.value;
+          // Auto-sync the label to the region name -- but only while the
+          // label still matches the *previous* region (i.e. the user
+          // hasn't customized it away from the auto-derived value).
+          // Otherwise switching Region silently leaves a stale label
+          // (e.g. still reading "Western Europe" after switching to
+          // "Sub-Saharan Africa"), which mislabels the whole comparison
+          // with a region name that doesn't match the data shown.
+          const labelMatchesOldRegion = value.label === (value.region || "All regions");
+          const nextLabel = labelMatchesOldRegion ? newRegion || "All regions" : value.label;
+          onChange({ ...value, region: newRegion, label: nextLabel });
+        }}
         className="mb-2 w-full rounded border px-2 py-1.5 text-sm"
         style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
       >

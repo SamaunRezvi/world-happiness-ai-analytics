@@ -127,7 +127,7 @@ def run_b5_error_handling_demo(connection) -> None:
     ]:
         outcome = run_pipeline("does not matter for this demo", fake_provider, connection)
         print(f"\n{label}:")
-        print(f"  Crashed: No")
+        print("  Crashed: No")
         print(f"  error field: {outcome.error!r}")
         print(f"  execution_success: {outcome.sandbox_result.success}")
 

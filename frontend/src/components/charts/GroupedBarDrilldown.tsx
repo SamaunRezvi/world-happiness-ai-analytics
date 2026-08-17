@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { PlotMouseEvent } from "plotly.js";
+import type { Data, PlotMouseEvent } from "plotly.js";
 import { fetchAggregate } from "../../api/client";
 import { useAppContext } from "../../state/AppContext";
 import { CATEGORICAL } from "../../theme/colors";
@@ -38,10 +38,18 @@ export function GroupedBarDrilldown() {
     const earlyEnd = Math.min(midpoint, filters.yearMax);
     const recentStart = Math.max(midpoint + 1, filters.yearMin);
     const recentEnd = Math.min(meta.year_max, filters.yearMax);
+    const early = earlyStart <= earlyEnd ? { yearMin: earlyStart, yearMax: earlyEnd } : null;
+    const recent = recentStart <= recentEnd ? { yearMin: recentStart, yearMax: recentEnd } : null;
     return {
-      early: earlyStart <= earlyEnd ? { yearMin: earlyStart, yearMax: earlyEnd } : null,
-      recent: recentStart <= recentEnd ? { yearMin: recentStart, yearMax: recentEnd } : null,
-      label: { early: `${earlyStart}-${earlyEnd}`, recent: `${recentStart}-${recentEnd}` },
+      early,
+      recent,
+      // null (not a reversed-date string) when the filter narrows below the
+      // early/recent midpoint split -- e.g. a single-year filter leaves only
+      // one side valid; the other must be omitted, not mislabeled.
+      label: {
+        early: early ? `${earlyStart}-${earlyEnd}` : null,
+        recent: recent ? `${recentStart}-${recentEnd}` : null,
+      },
     };
   }, [meta.year_min, meta.year_max, filters.yearMin, filters.yearMax]);
 
@@ -127,7 +135,12 @@ export function GroupedBarDrilldown() {
       subtitle={
         selectedRegion
           ? "Click “Back to regions” to return."
-          : `Early ${periods.label.early} vs. recent ${periods.label.recent}. Click a region's bars to drill into its countries.`
+          : [
+              periods.label.early && `Early ${periods.label.early}`,
+              periods.label.recent && `Recent ${periods.label.recent}`,
+            ]
+              .filter(Boolean)
+              .join(" vs. ") + ". Click a region's bars to drill into its countries."
       }
       loading={loading}
       error={error}
@@ -145,24 +158,26 @@ export function GroupedBarDrilldown() {
 
       {!selectedRegion && rows.length > 0 && (
         <Plot
-          data={[
-            {
-              type: "bar",
-              name: `Early (${periods.label.early})`,
-              x: rows.map((r) => r.region),
-              y: rows.map((r) => r.early),
-              marker: { color: EARLY_COLOR },
-              hovertemplate: "%{x}<br>Early avg: %{y:.3f}<extra></extra>",
-            },
-            {
-              type: "bar",
-              name: `Recent (${periods.label.recent})`,
-              x: rows.map((r) => r.region),
-              y: rows.map((r) => r.recent),
-              marker: { color: RECENT_COLOR },
-              hovertemplate: "%{x}<br>Recent avg: %{y:.3f}<extra></extra>",
-            },
-          ]}
+          data={
+            [
+              periods.label.early && {
+                type: "bar",
+                name: `Early (${periods.label.early})`,
+                x: rows.map((r) => r.region),
+                y: rows.map((r) => r.early),
+                marker: { color: EARLY_COLOR },
+                hovertemplate: "%{x}<br>Early avg: %{y:.3f}<extra></extra>",
+              },
+              periods.label.recent && {
+                type: "bar",
+                name: `Recent (${periods.label.recent})`,
+                x: rows.map((r) => r.region),
+                y: rows.map((r) => r.recent),
+                marker: { color: RECENT_COLOR },
+                hovertemplate: "%{x}<br>Recent avg: %{y:.3f}<extra></extra>",
+              },
+            ].filter(Boolean) as Data[]
+          }
           layout={{
             ...baseLayout(),
             margin: { l: 60, r: 20, t: 20, b: 130 },

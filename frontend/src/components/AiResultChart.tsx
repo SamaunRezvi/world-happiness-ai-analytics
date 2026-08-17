@@ -22,6 +22,36 @@ function isNumericColumn(records: AggregateRecord[], column: string): boolean {
   return records.some((r) => typeof r[column] === "number");
 }
 
+/**
+ * Mean ``yCol`` grouped by ``xCol``, sorted by x. A line chart needs one
+ * y-value per x -- the LLM-generated code behind a "trend" question
+ * doesn't always pre-aggregate (e.g. "trend of X in Region Y" can return
+ * every country's row for every year, not a per-year average), which
+ * otherwise draws a connect-every-point "sawtooth" line through several
+ * rows sharing the same x. Grouping here is a no-op when the data is
+ * already one row per x (mean of a single value = that value), so it's
+ * safe to always apply before drawing a line.
+ */
+function meanByX(records: AggregateRecord[], xCol: string, yCol: string): { x: number; y: number }[] {
+  const sums = new Map<number, { total: number; count: number }>();
+  for (const r of records) {
+    const xVal = r[xCol];
+    const yVal = r[yCol];
+    if (xVal === null || typeof yVal !== "number") continue;
+    const xNum = Number(xVal);
+    const entry = sums.get(xNum);
+    if (entry) {
+      entry.total += yVal;
+      entry.count += 1;
+    } else {
+      sums.set(xNum, { total: yVal, count: 1 });
+    }
+  }
+  return [...sums.entries()]
+    .map(([x, { total, count }]) => ({ x, y: total / count }))
+    .sort((a, b) => a.x - b.x);
+}
+
 function buildTraces(
   type: "bar" | "line" | "scatter",
   records: AggregateRecord[],
@@ -56,16 +86,17 @@ function buildTraces(
 
   // line
   if (!seriesCol) {
-    const sorted = [...records].sort((a, b) => Number(a[xCol]) - Number(b[xCol]));
+    const aggregated = meanByX(records, xCol, yCol);
+    const isMean = aggregated.length < records.length;
     return [
       {
         type: "scatter",
         mode: "lines+markers",
-        x: sorted.map((r) => r[xCol]),
-        y: sorted.map((r) => r[yCol]),
+        x: aggregated.map((p) => p.x),
+        y: aggregated.map((p) => p.y),
         line: { color: CATEGORICAL[0], width: 2 },
         marker: { color: CATEGORICAL[0] },
-        hovertemplate: `${xCol} %{x}<br>${yCol}: %{y:.3f}<extra></extra>`,
+        hovertemplate: `${xCol} %{x}<br>${isMean ? "Mean " : ""}${yCol}: %{y:.3f}<extra></extra>`,
       },
     ];
   }
@@ -78,16 +109,17 @@ function buildTraces(
     else groups.set(key, [r]);
   }
   return [...groups.entries()].map(([key, rows], i) => {
-    const sorted = [...rows].sort((a, b) => Number(a[xCol]) - Number(b[xCol]));
+    const aggregated = meanByX(rows, xCol, yCol);
+    const isMean = aggregated.length < rows.length;
     return {
       type: "scatter",
       mode: "lines+markers",
       name: key,
-      x: sorted.map((r) => r[xCol]),
-      y: sorted.map((r) => r[yCol]),
+      x: aggregated.map((p) => p.x),
+      y: aggregated.map((p) => p.y),
       line: { color: CATEGORICAL[i % CATEGORICAL.length], width: 2 },
       marker: { color: CATEGORICAL[i % CATEGORICAL.length] },
-      hovertemplate: `${key}<br>${xCol} %{x}<br>${yCol}: %{y:.3f}<extra></extra>`,
+      hovertemplate: `${key}<br>${xCol} %{x}<br>${isMean ? "Mean " : ""}${yCol}: %{y:.3f}<extra></extra>`,
     };
   });
 }
@@ -133,6 +165,14 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
     (overrideType === "scatter" && numericColumns.length >= 2);
 
   const seriesColumn = chart.series_column && categoricalColumns.includes(chart.series_column) ? chart.series_column : null;
+
+  // True when the line chart's x-axis has repeated values within a series
+  // (e.g. several countries' rows for the same Year with no grouping
+  // column) -- buildTraces means those down to one point per x, so the
+  // axis label should say so rather than imply these are raw per-row values.
+  const isAggregatedLine =
+    overrideType === "line" &&
+    new Set(records.map((r) => `${r[xCol]}|${seriesColumn ? r[seriesColumn] : ""}`)).size < records.length;
 
   return (
     <div>
@@ -205,7 +245,7 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
           layout={{
             ...baseLayout(),
             xaxis: { ...baseLayout().xaxis, title: { text: xCol }, tickangle: overrideType === "bar" ? -35 : 0, automargin: true },
-            yaxis: { ...baseLayout().yaxis, title: { text: yCol } },
+            yaxis: { ...baseLayout().yaxis, title: { text: isAggregatedLine ? `${yCol} (mean)` : yCol } },
             showlegend: overrideType === "line" && !!seriesColumn,
             legend: { ...baseLayout().legend, orientation: "h", y: -0.3 },
           }}

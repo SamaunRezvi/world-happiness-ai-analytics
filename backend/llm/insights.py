@@ -33,7 +33,7 @@ import duckdb
 import pandas as pd
 
 from data.loader import DEFAULT_TABLE_NAME
-from data.quality import NUMERIC_METRIC_COLUMNS, get_outlier_rows, profile_dataset
+from data.quality import get_outlier_rows, profile_dataset
 from data.query_engine import run_aggregation
 from llm.provider import LLMProvider, LLMProviderError
 from llm.validation import validate_response
@@ -306,7 +306,7 @@ def anomaly_outlier_report(
             flagged_markdown += f"\n\n*({len(flagged) - max_flagged_rows} more not shown)*"
 
     table_markdown = (
-        f"**Outlier rate across all numeric metrics (IQR method, Tukey's fences):**\n\n"
+        "**Outlier rate across all numeric metrics (IQR method, Tukey's fences):**\n\n"
         + "\n".join(summary_lines)
         + f"\n\n**Flagged {focus_column} outliers (specific country-year rows):**\n\n"
         + flagged_markdown
