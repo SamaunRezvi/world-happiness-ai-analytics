@@ -82,15 +82,35 @@ class InsightResult:
         return "\n".join(parts)
 
 
-def _generate_narrative(provider: LLMProvider, user_message: str, max_tokens: int = INSIGHT_MAX_TOKENS) -> tuple[str | None, str | None]:
+def generate_narrative(
+    provider: LLMProvider,
+    system: str,
+    user_message: str,
+    max_tokens: int = INSIGHT_MAX_TOKENS,
+) -> tuple[str | None, str | None]:
     """Call the provider for narrative commentary, handling failures gracefully.
+
+    Shared by every "curated real data -> LLM narrative" call in this
+    project -- Task B3's three presets below, and Task D's Comparative
+    Analysis (``llm.comparative``) and Anomaly Detection
+    (``llm.anomaly``) explanations -- so the validate-don't-crash pattern
+    (Task B5) and the provider-call plumbing live in exactly one place
+    instead of being re-implemented per feature.
+
+    Args:
+        provider: A configured ``LLMProvider``.
+        system: The system prompt for this narrative call (each caller
+            supplies its own -- e.g. ``_INSIGHT_SYSTEM_PROMPT`` below).
+        user_message: The user-turn content (typically a Markdown table
+            of real, already-computed results).
+        max_tokens: Upper bound on generated tokens.
 
     Returns:
         A tuple of (narrative text or None, error message or None) -- never
         raises, per Task B5's "don't crash" requirement.
     """
     try:
-        response = provider.generate(user_message, system=_INSIGHT_SYSTEM_PROMPT, max_tokens=max_tokens)
+        response = provider.generate(user_message, system=system, max_tokens=max_tokens)
     except LLMProviderError as exc:
         return None, str(exc)
 
@@ -155,7 +175,7 @@ def dataset_overview(
     )
 
     user_message = f"Dataset overview results:\n\n{table_markdown}"
-    narrative, error = _generate_narrative(provider, user_message)
+    narrative, error = generate_narrative(provider, _INSIGHT_SYSTEM_PROMPT, user_message)
 
     return InsightResult(
         title="Dataset Overview",
@@ -223,7 +243,7 @@ def trend_comparison_analysis(
     )
 
     user_message = f"Trend and comparison results:\n\n{table_markdown}"
-    narrative, error = _generate_narrative(provider, user_message)
+    narrative, error = generate_narrative(provider, _INSIGHT_SYSTEM_PROMPT, user_message)
 
     return InsightResult(
         title="Trend & Comparison Analysis: Nordic Countries vs. South Asia",
@@ -299,7 +319,7 @@ def anomaly_outlier_report(
         f"if you recognize any of the flagged country/year combinations as tied to "
         f"a known real-world event, briefly note it; otherwise describe the pattern."
     )
-    narrative, error = _generate_narrative(provider, user_message)
+    narrative, error = generate_narrative(provider, _INSIGHT_SYSTEM_PROMPT, user_message)
 
     return InsightResult(
         title="Anomaly & Outlier Report",

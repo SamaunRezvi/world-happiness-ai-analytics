@@ -9,10 +9,13 @@
 import type {
   AggregateResponse,
   AiQueryResponse,
+  AnomalyResponse,
   ApiErrorBody,
+  ComparativeResponse,
   CorrelationResponse,
   ExportPayload,
   FilterState,
+  GroupSpecInput,
   MetaResponse,
   RegressionResponse,
 } from "./types";
@@ -162,4 +165,14 @@ export function exportPdf(payload: ExportPayload): Promise<Blob> {
 /** Task C4: export the current AI Assistant response as a Word (.docx) download. */
 export function exportDocx(payload: ExportPayload): Promise<Blob> {
   return postForBlob("/api/export/docx", payload);
+}
+
+/** Task D1: compare two user-defined subsets across every numeric wellbeing metric. */
+export function postComparativeAnalysis(groupA: GroupSpecInput, groupB: GroupSpecInput): Promise<ComparativeResponse> {
+  return postJson<ComparativeResponse>("/api/comparative", { group_a: groupA, group_b: groupB });
+}
+
+/** Task D2: scan one numeric metric for IQR outliers, with LLM explanations for the top N. */
+export function fetchAnomalyScan(column: string): Promise<AnomalyResponse> {
+  return fetchJson<AnomalyResponse>("/api/anomaly", { column });
 }

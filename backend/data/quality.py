@@ -121,12 +121,13 @@ class DataQualityReport:
         }
 
 
-def _iqr_bounds(series: pd.Series) -> tuple[float, float, float, float, float]:
+def iqr_bounds(series: pd.Series) -> tuple[float, float, float, float, float]:
     """Compute Tukey's-fences IQR bounds for a (already NaN-dropped) series.
 
-    Shared by ``profile_dataset`` (outlier counts) and ``get_outlier_rows``
-    (actual flagged rows, for Task B3's Anomaly/Outlier Report) so the
-    bound calculation is defined once.
+    Shared by ``profile_dataset`` (outlier counts), ``get_outlier_rows``
+    (actual flagged rows, for Task B3's Anomaly/Outlier Report), and
+    ``llm.anomaly`` (Task D2's interactive anomaly scan) so the bound
+    calculation is defined exactly once.
 
     Returns:
         A tuple of (q1, q3, iqr, lower_bound, upper_bound).
@@ -194,7 +195,7 @@ def profile_dataset(
         if series.empty:
             continue
 
-        q1, q3, iqr, lower_bound, upper_bound = _iqr_bounds(series)
+        q1, q3, iqr, lower_bound, upper_bound = iqr_bounds(series)
         outlier_mask = (series < lower_bound) | (series > upper_bound)
         outlier_count = int(outlier_mask.sum())
         outlier_percentage = round((outlier_count / row_count) * 100, 2) if row_count else 0.0
@@ -229,7 +230,7 @@ def get_outlier_rows(
 ) -> pd.DataFrame:
     """Return the actual rows flagged as IQR outliers for one numeric column.
 
-    Reuses the same ``_iqr_bounds`` calculation as ``profile_dataset`` --
+    Reuses the same ``iqr_bounds`` calculation as ``profile_dataset`` --
     Task B3's Anomaly/Outlier Report needs the specific flagged
     country-year rows (not just a count) to hand to the LLM for narrative
     explanation.
@@ -250,7 +251,7 @@ def get_outlier_rows(
     if series.empty:
         return pd.DataFrame(columns=[*id_columns, column, "deviation_from_median"])
 
-    _q1, _q3, _iqr, lower_bound, upper_bound = _iqr_bounds(series)
+    _q1, _q3, _iqr, lower_bound, upper_bound = iqr_bounds(series)
     median = float(series.median())
 
     outlier_mask = (df[column] < lower_bound) | (df[column] > upper_bound)

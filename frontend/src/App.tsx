@@ -3,17 +3,19 @@ import { fetchMeta } from "./api/client";
 import { FilterPanel } from "./components/FilterPanel";
 import { AppProvider } from "./state/AppContext";
 import type { MetaResponse } from "./api/types";
+import { AdvancedTab } from "./tabs/AdvancedTab";
 import { AIAssistantTab } from "./tabs/AIAssistantTab";
 import { ExplorationTab } from "./tabs/ExplorationTab";
 import { OverviewTab } from "./tabs/OverviewTab";
 import { CHROME, STATUS } from "./theme/colors";
 
-type TabId = "overview" | "exploration" | "ai";
+type TabId = "overview" | "exploration" | "ai" | "advanced";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "exploration", label: "Exploration" },
   { id: "ai", label: "AI Assistant" },
+  { id: "advanced", label: "Advanced" },
 ];
 
 function App() {
@@ -94,6 +96,7 @@ function App() {
             {activeTab === "overview" && <OverviewTab />}
             {activeTab === "exploration" && <ExplorationTab />}
             {activeTab === "ai" && <AIAssistantTab />}
+            {activeTab === "advanced" && <AdvancedTab />}
           </div>
         </main>
       </div>

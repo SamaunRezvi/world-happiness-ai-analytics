@@ -1,0 +1,183 @@
+import { useMemo, useState } from "react";
+import type { Data } from "plotly.js";
+import { fetchAnomalyScan } from "../api/client";
+import type { AnomalyResponse } from "../api/types";
+import { useAppContext } from "../state/AppContext";
+import { CHROME, STATUS } from "../theme/colors";
+import { baseLayout, PLOT_CONFIG } from "../theme/plotlyLayout";
+import { Plot } from "./PlotlyChart";
+
+const NORMAL_COLOR = CHROME.axisLine;
+const OUTLIER_COLOR = STATUS.critical;
+
+/** Deterministic per-point x-jitter so same-year points fan out instead of stacking on one vertical line. */
+function buildJitteredX(points: { year: number }[]): number[] {
+  const countByYear = new Map<number, number>();
+  const seenByYear = new Map<number, number>();
+  for (const p of points) countByYear.set(p.year, (countByYear.get(p.year) ?? 0) + 1);
+
+  return points.map((p) => {
+    const total = countByYear.get(p.year) ?? 1;
+    const seen = seenByYear.get(p.year) ?? 0;
+    seenByYear.set(p.year, seen + 1);
+    const spread = Math.min(0.35, total / 40);
+    const offset = total > 1 ? (seen / (total - 1) - 0.5) * 2 * spread : 0;
+    return p.year + offset;
+  });
+}
+
+function buildScatter(response: AnomalyResponse): Data[] {
+  const normal = response.points.filter((p) => !p.is_outlier);
+  const outliers = response.points.filter((p) => p.is_outlier);
+
+  return [
+    {
+      type: "scatter",
+      mode: "markers",
+      name: "Normal",
+      x: buildJitteredX(normal),
+      y: normal.map((p) => p.value),
+      text: normal.map((p) => `${p.country} (${p.year})`),
+      marker: { color: NORMAL_COLOR, size: 6, opacity: 0.5 },
+      hovertemplate: `%{text}<br>%{y}<extra></extra>`,
+    },
+    {
+      type: "scatter",
+      mode: "markers",
+      name: "Flagged outlier",
+      x: buildJitteredX(outliers),
+      y: outliers.map((p) => p.value),
+      text: outliers.map((p) => `${p.country} (${p.year})`),
+      marker: { color: OUTLIER_COLOR, size: 10, symbol: "diamond", line: { color: "#fff", width: 1 } },
+      hovertemplate: `%{text}<br>%{y}<extra></extra>`,
+    },
+  ];
+}
+
+/**
+ * Task D2: Anomaly Detection. Builds on the existing IQR machinery
+ * (`data.quality.iqr_bounds`/`get_outlier_rows`, already used by Task
+ * B3's static Anomaly/Outlier Report) but makes it interactive: the user
+ * picks which metric to scan, flagged points are styled differently on a
+ * real scatter of every row (not just listed in a table), and the most
+ * extreme flagged rows get a real LLM-generated explanation each
+ * (`llm.anomaly.detect_anomalies`, via the same `generate_narrative`
+ * helper `llm.insights` already uses) -- never a hardcoded/templated
+ * explanation.
+ */
+export function AnomalyDetectionSection() {
+  const { meta } = useAppContext();
+  const [column, setColumn] = useState<string>(meta.metrics[0] ?? "Happiness Score");
+  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<AnomalyResponse | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
+
+  async function handleScan() {
+    setLoading(true);
+    setRequestError(null);
+    try {
+      const res = await fetchAnomalyScan(column);
+      setResponse(res);
+    } catch (err) {
+      setRequestError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const scatterData = useMemo(() => (response ? buildScatter(response) : []), [response]);
+
+  return (
+    <div className="rounded-lg p-4 shadow-sm" style={{ backgroundColor: CHROME.surface, border: `1px solid ${CHROME.border}` }}>
+      <h2 className="mb-1 text-sm font-semibold" style={{ color: CHROME.textPrimary }}>
+        Anomaly Detection
+      </h2>
+      <p className="mb-3 text-xs" style={{ color: CHROME.textMuted }}>
+        Scan a metric for IQR outliers (Tukey's fences). Flagged points are highlighted on the chart below; the most
+        extreme ones get an LLM-generated explanation.
+      </p>
+
+      <div className="flex items-center gap-2">
+        <select
+          value={column}
+          onChange={(e) => setColumn(e.target.value)}
+          className="rounded border px-2 py-1.5 text-sm"
+          style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
+        >
+          {meta.metrics.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={handleScan}
+          disabled={loading}
+          className="rounded px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          style={{ backgroundColor: OUTLIER_COLOR }}
+        >
+          {loading ? "Scanning…" : "Scan for anomalies"}
+        </button>
+      </div>
+
+      {requestError && (
+        <p className="mt-3 text-sm" style={{ color: STATUS.critical }}>
+          {requestError}
+        </p>
+      )}
+
+      {response && (
+        <div className="mt-4">
+          <p className="mb-2 text-xs" style={{ color: CHROME.textMuted }}>
+            {response.total_outliers} of {response.points.length} country-year observations flagged (outside [
+            {response.lower_bound}, {response.upper_bound}]).
+          </p>
+          <Plot
+            data={scatterData}
+            layout={{
+              ...baseLayout(),
+              xaxis: { ...baseLayout().xaxis, title: { text: "Year" }, tickmode: "linear" },
+              yaxis: { ...baseLayout().yaxis, title: { text: response.column } },
+              legend: { ...baseLayout().legend, orientation: "h", y: -0.2 },
+            }}
+            config={PLOT_CONFIG}
+            style={{ width: "100%", height: "340px" }}
+            useResizeHandler
+          />
+
+          {response.flagged.length > 0 && (
+            <div className="mt-3 flex flex-col gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: CHROME.textMuted }}>
+                Most extreme flagged rows ({response.flagged.length} of {response.total_outliers} explained)
+              </h3>
+              {response.flagged.map((f) => (
+                <div key={`${f.country}-${f.year}`} className="rounded border px-3 py-2 text-sm" style={{ borderColor: CHROME.border }}>
+                  <p style={{ color: CHROME.textPrimary }}>
+                    <span className="font-medium">
+                      {f.country} ({f.year})
+                    </span>
+                    {f.region && <span style={{ color: CHROME.textMuted }}> · {f.region}</span>}
+                    <span style={{ color: CHROME.textMuted }}>
+                      {" "}
+                      — {response.column}: {f.value} ({f.deviation_from_median >= 0 ? "+" : ""}
+                      {f.deviation_from_median} vs. median)
+                    </span>
+                  </p>
+                  <p className="mt-1 text-xs italic" style={{ color: CHROME.textSecondary }}>
+                    {f.explanation ?? "No explanation available for this row."}
+                  </p>
+                </div>
+              ))}
+              {response.explanation_error && (
+                <p className="text-xs italic" style={{ color: CHROME.textMuted }}>
+                  Explanation generation issue: {response.explanation_error}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

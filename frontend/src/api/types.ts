@@ -89,6 +89,63 @@ export interface AiQueryResponse {
   chart: AiChartData | null;
 }
 
+/** Task D1: one side of a two-group comparison. */
+export interface GroupSpecInput {
+  label: string;
+  region: string | null;
+  year_min: number | null;
+  year_max: number | null;
+}
+
+export interface MetricComparisonData {
+  metric: string;
+  group_a_mean: number | null;
+  group_b_mean: number | null;
+  pct_diff: number | null;
+}
+
+export interface ComparativeResponse {
+  group_a_label: string;
+  group_b_label: string;
+  group_a_n: number;
+  group_b_n: number;
+  metrics: MetricComparisonData[];
+  table_markdown: string;
+  narrative: string | null;
+  error: string | null;
+  elapsed_seconds: number;
+}
+
+/** Task D2: interactive IQR anomaly scan. */
+export interface AnomalyPointData {
+  country: string;
+  year: number;
+  region: string | null;
+  value: number;
+  is_outlier: boolean;
+}
+
+export interface FlaggedAnomalyData {
+  country: string;
+  year: number;
+  region: string | null;
+  value: number;
+  deviation_from_median: number;
+  explanation: string | null;
+}
+
+export interface AnomalyResponse {
+  column: string;
+  lower_bound: number;
+  upper_bound: number;
+  total_outliers: number;
+  explained_count: number;
+  flagged: FlaggedAnomalyData[];
+  points: AnomalyPointData[];
+  explanation_error: string | null;
+  elapsed_seconds: number;
+}
+
 export interface ExportPayload {
   question: string;
   narrative_markdown: string;

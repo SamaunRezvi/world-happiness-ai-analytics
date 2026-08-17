@@ -54,12 +54,16 @@ def create_app() -> Flask:
     app.config["CONVERSATION_MEMORY"] = ConversationMemory()
 
     from api.ai_routes import bp as ai_bp
+    from api.anomaly_routes import bp as anomaly_bp
+    from api.comparative_routes import bp as comparative_bp
     from api.export_routes import bp as export_bp
     from api.routes import bp as api_bp
 
     app.register_blueprint(api_bp)
     app.register_blueprint(ai_bp)
     app.register_blueprint(export_bp)
+    app.register_blueprint(comparative_bp)
+    app.register_blueprint(anomaly_bp)
 
     @app.errorhandler(Exception)
     def handle_uncaught_exception(exc: Exception):
