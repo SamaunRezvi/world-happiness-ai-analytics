@@ -7,7 +7,11 @@ import { CHROME, STATUS } from "../theme/colors";
 import { baseLayout, PLOT_CONFIG } from "../theme/plotlyLayout";
 import { Plot } from "./PlotlyChart";
 
-const NORMAL_COLOR = CHROME.axisLine;
+// Plotly's marker.color doesn't resolve CSS var() strings (silently falls
+// back to its own default colorway instead) -- confirmed by inspecting the
+// rendered SVG fill, so this needs a literal hex, unlike axis/grid colors
+// (a different Plotly code path) which do resolve var() correctly.
+const NORMAL_COLOR = "#8E8E93";
 const OUTLIER_COLOR = STATUS.critical;
 
 /** Deterministic per-point x-jitter so same-year points fan out instead of stacking on one vertical line. */
@@ -88,21 +92,21 @@ export function AnomalyDetectionSection() {
   const scatterData = useMemo(() => (response ? buildScatter(response) : []), [response]);
 
   return (
-    <div className="rounded-lg p-4 shadow-sm" style={{ backgroundColor: CHROME.surface, border: `1px solid ${CHROME.border}` }}>
-      <h2 className="mb-1 text-sm font-semibold" style={{ color: CHROME.textPrimary }}>
+    <section className="analysis-card surface-card p-5 sm:p-6">
+      <p className="eyebrow mb-1.5">Statistical scan</p>
+      <h2 className="mb-1 text-lg font-semibold tracking-[-0.025em]" style={{ color: CHROME.textPrimary }}>
         Anomaly Detection
       </h2>
-      <p className="mb-3 text-xs" style={{ color: CHROME.textMuted }}>
+      <p className="mb-5 max-w-3xl text-[12px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
         Scan a metric for IQR outliers (Tukey's fences). Flagged points are highlighted on the chart below; the most
-        extreme ones get an LLM-generated explanation.
+        extreme rows include a contextual explanation.
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <select
           value={column}
           onChange={(e) => setColumn(e.target.value)}
-          className="rounded border px-2 py-1.5 text-sm"
-          style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
+          className="control min-w-52 px-3 py-1.5 text-sm"
         >
           {meta.metrics.map((m) => (
             <option key={m} value={m}>
@@ -114,21 +118,20 @@ export function AnomalyDetectionSection() {
           type="button"
           onClick={handleScan}
           disabled={loading}
-          className="rounded px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-          style={{ backgroundColor: OUTLIER_COLOR }}
+          className="primary-button px-5 py-2"
         >
           {loading ? "Scanning…" : "Scan for anomalies"}
         </button>
       </div>
 
       {requestError && (
-        <p className="mt-3 text-sm" style={{ color: STATUS.critical }}>
+        <p className="mt-4 rounded-xl bg-red-50/70 px-4 py-3 text-sm" style={{ color: STATUS.critical }}>
           {requestError}
         </p>
       )}
 
       {response && (
-        <div className="mt-4">
+        <div className="mt-6 border-t border-black/[0.07] pt-5">
           <p className="mb-2 text-xs" style={{ color: CHROME.textMuted }}>
             {response.total_outliers} of {response.points.length} country-year observations flagged (outside [
             {response.lower_bound}, {response.upper_bound}]).
@@ -147,26 +150,26 @@ export function AnomalyDetectionSection() {
           />
 
           {response.flagged.length > 0 && (
-            <div className="mt-3 flex flex-col gap-2">
+            <div className="mt-4 flex flex-col gap-2.5">
               <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: CHROME.textMuted }}>
                 Most extreme flagged rows ({response.flagged.length} of {response.total_outliers} explained)
               </h3>
               {response.flagged.map((f) => (
-                <div key={`${f.country}-${f.year}`} className="rounded border px-3 py-2 text-sm" style={{ borderColor: CHROME.border }}>
-                  <p style={{ color: CHROME.textPrimary }}>
-                    <span className="font-medium">
-                      {f.country} ({f.year})
-                    </span>
-                    {f.region && <span style={{ color: CHROME.textMuted }}> · {f.region}</span>}
-                    <span style={{ color: CHROME.textMuted }}>
-                      {" "}
-                      — {response.column}: {f.value} ({f.deviation_from_median >= 0 ? "+" : ""}
+                <div key={`${f.country}-${f.year}`} className="flagged-row text-sm">
+                  <div className="min-w-0">
+                    <p style={{ color: CHROME.textPrimary }}>
+                      <span className="font-semibold">
+                        {f.country} · {f.year}
+                      </span>
+                      {f.region && <span style={{ color: CHROME.textMuted }}> · {f.region}</span>}
+                    </p>
+                    <p className="mt-0.5 text-xs" style={{ color: CHROME.textSecondary }}>
+                      {response.column} {f.value} ({f.deviation_from_median >= 0 ? "+" : ""}
                       {f.deviation_from_median} vs. median)
-                    </span>
-                  </p>
-                  <p className="mt-1 text-xs italic" style={{ color: CHROME.textSecondary }}>
-                    {f.explanation ?? "No explanation available for this row."}
-                  </p>
+                      {f.explanation ? ` — ${f.explanation}` : ""}
+                    </p>
+                  </div>
+                  <span className="status-dot critical shrink-0" aria-hidden="true" />
                 </div>
               ))}
               {response.explanation_error && (
@@ -178,6 +181,6 @@ export function AnomalyDetectionSection() {
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

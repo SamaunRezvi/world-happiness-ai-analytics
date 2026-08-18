@@ -34,24 +34,23 @@ function GroupEditor({
   yearOptions: number[];
 }) {
   return (
-    <div className="flex-1 rounded border p-3" style={{ borderColor: CHROME.axisLine }}>
-      <div className="mb-2 flex items-center gap-2">
-        <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-        <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: CHROME.textMuted }}>
+    <div className="nested-glass flex-1 rounded-[14px] p-4">
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="inline-block h-2 w-2 rounded-full shadow-[0_0_0_4px_rgba(0,0,0,0.025)]" style={{ backgroundColor: color }} />
+        <span className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: CHROME.textMuted }}>
           {title}
         </span>
       </div>
-      <label className="mb-1 block text-xs" style={{ color: CHROME.textSecondary }}>
+      <label className="mb-1.5 block text-xs font-medium" style={{ color: CHROME.textSecondary }}>
         Label
       </label>
       <input
         type="text"
         value={value.label}
         onChange={(e) => onChange({ ...value, label: e.target.value })}
-        className="mb-2 w-full rounded border px-2 py-1.5 text-sm"
-        style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
+        className="control mb-3 w-full px-3 py-1.5 text-sm"
       />
-      <label className="mb-1 block text-xs" style={{ color: CHROME.textSecondary }}>
+      <label className="mb-1.5 block text-xs font-medium" style={{ color: CHROME.textSecondary }}>
         Region
       </label>
       <select
@@ -69,8 +68,7 @@ function GroupEditor({
           const nextLabel = labelMatchesOldRegion ? newRegion || "All regions" : value.label;
           onChange({ ...value, region: newRegion, label: nextLabel });
         }}
-        className="mb-2 w-full rounded border px-2 py-1.5 text-sm"
-        style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
+        className="control mb-3 w-full px-3 py-1.5 text-sm"
       >
         <option value="">All regions</option>
         {regions.map((r) => (
@@ -79,15 +77,14 @@ function GroupEditor({
           </option>
         ))}
       </select>
-      <label className="mb-1 block text-xs" style={{ color: CHROME.textSecondary }}>
+      <label className="mb-1.5 block text-xs font-medium" style={{ color: CHROME.textSecondary }}>
         Year range
       </label>
       <div className="flex items-center gap-2">
         <select
           value={value.yearMin}
           onChange={(e) => onChange({ ...value, yearMin: Number(e.target.value) })}
-          className="w-full rounded border px-2 py-1.5 text-sm"
-          style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
+          className="control w-full px-3 py-1.5 text-sm"
         >
           {yearOptions.map((y) => (
             <option key={y} value={y} disabled={y > value.yearMax}>
@@ -101,8 +98,7 @@ function GroupEditor({
         <select
           value={value.yearMax}
           onChange={(e) => onChange({ ...value, yearMax: Number(e.target.value) })}
-          className="w-full rounded border px-2 py-1.5 text-sm"
-          style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
+          className="control w-full px-3 py-1.5 text-sm"
         >
           {yearOptions.map((y) => (
             <option key={y} value={y} disabled={y < value.yearMin}>
@@ -196,15 +192,16 @@ export function ComparativeAnalysisSection() {
   }
 
   return (
-    <div className="rounded-lg p-4 shadow-sm" style={{ backgroundColor: CHROME.surface, border: `1px solid ${CHROME.border}` }}>
-      <h2 className="mb-1 text-sm font-semibold" style={{ color: CHROME.textPrimary }}>
+    <section className="analysis-card surface-card p-5 sm:p-6">
+      <p className="eyebrow mb-1.5">Side-by-side</p>
+      <h2 className="mb-1 text-lg font-semibold tracking-[-0.025em]" style={{ color: CHROME.textPrimary }}>
         Comparative Analysis
       </h2>
-      <p className="mb-3 text-xs" style={{ color: CHROME.textMuted }}>
+      <p className="mb-5 max-w-3xl text-[12px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
         Compare two subsets of the dataset — two regions, two time periods, or both — across every wellbeing factor.
       </p>
 
-      <div className="mb-3 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-4 flex flex-col gap-4 sm:flex-row">
         <GroupEditor title="Group A" color={GROUP_A_COLOR} value={groupA} onChange={setGroupA} regions={meta.regions} yearOptions={yearOptions} />
         <GroupEditor title="Group B" color={GROUP_B_COLOR} value={groupB} onChange={setGroupB} regions={meta.regions} yearOptions={yearOptions} />
       </div>
@@ -213,20 +210,19 @@ export function ComparativeAnalysisSection() {
         type="button"
         onClick={handleCompare}
         disabled={loading}
-        className="rounded px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        style={{ backgroundColor: CATEGORICAL[0] }}
+        className="primary-button px-5 py-2"
       >
         {loading ? "Comparing…" : "Compare"}
       </button>
 
       {requestError && (
-        <p className="mt-3 text-sm" style={{ color: STATUS.critical }}>
+        <p className="mt-4 rounded-xl bg-red-50/70 px-4 py-3 text-sm" style={{ color: STATUS.critical }}>
           {requestError}
         </p>
       )}
 
       {response && (
-        <div className="mt-4">
+        <div className="mt-6 border-t border-black/[0.07] pt-5">
           {response.error ? (
             <p className="text-sm" style={{ color: STATUS.critical }}>
               {response.error}
@@ -258,6 +254,6 @@ export function ComparativeAnalysisSection() {
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

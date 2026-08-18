@@ -7,9 +7,10 @@ import { AdvancedTab } from "./tabs/AdvancedTab";
 import { AIAssistantTab } from "./tabs/AIAssistantTab";
 import { ExplorationTab } from "./tabs/ExplorationTab";
 import { OverviewTab } from "./tabs/OverviewTab";
-import { CHROME, STATUS } from "./theme/colors";
+import { STATUS } from "./theme/colors";
 
 type TabId = "overview" | "exploration" | "ai" | "advanced";
+type Appearance = "light" | "dark";
 
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -21,10 +22,18 @@ const TABS: { id: TabId; label: string }[] = [
 function App() {
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Tab selection lives here (persists across filter/chart interactions
-  // within the session, resets only on a full page reload -- no
-  // localStorage per this app's scope).
+  // Tab selection persists across filter/chart interactions within this session.
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [appearance, setAppearance] = useState<Appearance>(() => {
+    const saved = window.localStorage.getItem("dashboard-appearance");
+    if (saved === "light" || saved === "dark") return saved;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = appearance;
+    window.localStorage.setItem("dashboard-appearance", appearance);
+  }, [appearance]);
 
   useEffect(() => {
     fetchMeta()
@@ -34,15 +43,16 @@ function App() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-6" style={{ backgroundColor: CHROME.pagePlane }}>
-        <div className="max-w-md rounded-lg p-6 text-center shadow-sm" style={{ backgroundColor: CHROME.surface }}>
-          <p className="mb-2 text-sm font-semibold" style={{ color: STATUS.critical }}>
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="surface-card max-w-md p-8 text-center">
+          <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-xl" aria-hidden="true">
+            !
+          </div>
+          <p className="mb-2 text-base font-semibold" style={{ color: STATUS.critical }}>
             Could not load the dashboard
           </p>
-          <p className="text-sm" style={{ color: CHROME.textMuted }}>
-            {error}
-          </p>
-          <p className="mt-3 text-xs" style={{ color: CHROME.textMuted }}>
+          <p className="text-sm text-[var(--text-secondary)]">{error}</p>
+          <p className="mt-4 text-xs text-[var(--text-muted)]">
             Make sure the Flask backend is running: <code>python run.py</code> in <code>backend/</code>.
           </p>
         </div>
@@ -52,53 +62,76 @@ function App() {
 
   if (!meta) {
     return (
-      <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: CHROME.pagePlane }}>
-        <p className="text-sm" style={{ color: CHROME.textMuted }}>
-          Loading dashboard…
-        </p>
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-sm text-[var(--text-muted)]">
+          <div className="loading-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <p>Preparing your dashboard…</p>
+        </div>
       </div>
     );
   }
 
   return (
     <AppProvider meta={meta}>
-      <div className="min-h-screen" style={{ backgroundColor: CHROME.pagePlane }}>
-        <header className="border-b px-6 py-4" style={{ backgroundColor: CHROME.surface, borderColor: CHROME.border }}>
-          <h1 className="text-lg font-semibold" style={{ color: CHROME.textPrimary }}>
-            World Happiness Report Dashboard
-          </h1>
-          <p className="text-xs" style={{ color: CHROME.textMuted }}>
-            {meta.row_count.toLocaleString()} country-year observations · {meta.year_min}–{meta.year_max}
-          </p>
-        </header>
+      <div className="app-shell">
+        <div className="topbar">
+          <header className="app-header">
+            <div className="brand">
+              <span className="brand-mark" aria-hidden="true">W</span>
+              World Happiness <span className="brand-sub">— Analytics</span>
+            </div>
+            <nav className="primary-nav" aria-label="Dashboard sections">
+              <div role="tablist">
+                {TABS.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    aria-controls={`panel-${tab.id}`}
+                    onClick={() => setActiveTab(tab.id)}
+                    className="primary-nav-button"
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </nav>
+            <div className="topbar-actions">
+              <span className="meta-pill tabular-nums">
+                {meta.year_min}–{meta.year_max} · {meta.row_count.toLocaleString()} rows
+              </span>
+              <button
+                type="button"
+                className="appearance-toggle"
+                aria-label={`Switch to ${appearance === "light" ? "dark" : "light"} appearance`}
+                title="Toggle appearance"
+                onClick={() => setAppearance((current) => (current === "light" ? "dark" : "light"))}
+              >
+                {appearance === "light" ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.2A8.6 8.6 0 0 1 8.8 3.5 8.7 8.7 0 1 0 20.5 15.2Z" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                )}
+              </button>
+            </div>
+          </header>
 
-        <nav className="flex gap-1 border-b px-6" style={{ backgroundColor: CHROME.surface, borderColor: CHROME.border }}>
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className="border-b-2 px-4 py-2.5 text-sm font-medium transition-colors"
-              style={
-                activeTab === tab.id
-                  ? { borderColor: "#2a78d6", color: "#0b0b0b" }
-                  : { borderColor: "transparent", color: CHROME.textMuted }
-              }
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+        </div>
 
-        <main className="mx-auto flex max-w-[1600px] flex-col gap-4 p-6 lg:flex-row">
+        <div className="workspace">
           <FilterPanel />
-          <div className="min-w-0 flex-1">
+          <main id={`panel-${activeTab}`} role="tabpanel" className="content-pane">
             {activeTab === "overview" && <OverviewTab />}
             {activeTab === "exploration" && <ExplorationTab />}
             {activeTab === "ai" && <AIAssistantTab />}
             {activeTab === "advanced" && <AdvancedTab />}
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
     </AppProvider>
   );

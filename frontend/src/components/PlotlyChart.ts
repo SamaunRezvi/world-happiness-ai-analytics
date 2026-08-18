@@ -1,5 +1,16 @@
+import geoAssets from "plotly.js/dist/plotly-geo-assets.js";
 import Plotly from "plotly.js-dist-min";
 import createPlotlyComponent from "react-plotly.js/factory";
+
+declare global {
+  interface Window {
+    PlotlyGeoAssets?: { topojson: Record<string, unknown> };
+  }
+}
+
+// Keep geographic charts self-contained: Plotly otherwise fetches this
+// topology from its public CDN, which breaks in offline/restricted deployments.
+window.PlotlyGeoAssets = { topojson: geoAssets.topojson };
 
 /**
  * `react-plotly.js`'s default export bundles the full `plotly.js` package.

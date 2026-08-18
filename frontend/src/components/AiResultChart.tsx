@@ -176,26 +176,22 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs italic" style={{ color: CHROME.textMuted }}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-2xl text-xs leading-5" style={{ color: CHROME.textMuted }}>
           {chart.caption ?? (chart.caption_error ? "" : "")}
         </p>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <label className="text-xs" style={{ color: CHROME.textMuted }}>
-            Chart type
-          </label>
-          <select
-            value={overrideType}
-            onChange={(e) => setOverrideType(e.target.value as AiChartType)}
-            className="rounded border px-1.5 py-1 text-xs"
-            style={{ borderColor: CHROME.axisLine, color: CHROME.textPrimary }}
-          >
-            {CHART_TYPE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+        <div className="segmented-control shrink-0" aria-label="Chart type">
+          {CHART_TYPE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              className="segment-button min-h-7 px-2.5 py-1 text-[11px]"
+              aria-selected={overrideType === opt.value}
+              onClick={() => setOverrideType(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -207,13 +203,13 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
               — showing a table instead.
             </p>
           )}
-          <table className="w-full text-left text-xs">
+          <table className="data-table w-full text-left text-xs">
             <thead>
               <tr>
                 {columns.map((c) => (
                   <th
                     key={c}
-                    className="border-b px-2 py-1 font-semibold"
+                    className="border-b px-3 py-2 font-semibold"
                     style={{ borderColor: CHROME.border, color: CHROME.textPrimary }}
                   >
                     {c}
@@ -228,7 +224,7 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
                   {columns.map((c) => (
                     <td
                       key={c}
-                      className="border-b px-2 py-1"
+                      className="border-b px-3 py-2"
                       style={{ borderColor: CHROME.border, color: CHROME.textSecondary }}
                     >
                       {row[c] === null || row[c] === undefined ? "—" : String(row[c])}

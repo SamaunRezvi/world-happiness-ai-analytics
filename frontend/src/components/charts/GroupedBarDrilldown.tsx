@@ -149,8 +149,7 @@ export function GroupedBarDrilldown() {
         <button
           type="button"
           onClick={() => setSelectedRegion(null)}
-          className="mb-2 rounded border px-2 py-1 text-xs"
-          style={{ borderColor: "#c3c2b7", color: "#52514e" }}
+          className="secondary-button mb-2 min-h-8 px-3 py-1 text-xs"
         >
           ← Back to regions
         </button>

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { fetchCorrelation } from "../../api/client";
 import { useAppContext } from "../../state/AppContext";
-import { DIVERGING } from "../../theme/colors";
+import { chartChrome, DIVERGING } from "../../theme/colors";
 import { baseLayout, PLOT_CONFIG } from "../../theme/plotlyLayout";
 import { ChartContainer } from "../ChartContainer";
 import { Plot } from "../PlotlyChart";
 
+// Positive = accent blue, negative = red, matching the reference's own
+// correlation-matrix example exactly (1.0/.79/.51 blue-shaded, -.73/-.21 red-shaded).
 const COLORSCALE: [number, string][] = [
   [0, DIVERGING.negative],
   [0.5, DIVERGING.neutral],
@@ -61,7 +63,15 @@ export function CorrelationHeatmap() {
             colorbar: { title: { text: "r" } },
             text: matrix.map((row) => row.map((v) => v.toFixed(2))),
             texttemplate: "%{text}",
-            textfont: { color: "#0b0b0b", size: 11 },
+            // White text on saturated cells, dark text on near-neutral ones --
+            // matches the reference's own heatmap example (its .31/-.21 cells
+            // get the dark-text exception, everything more saturated stays
+            // white). Literal per-theme hex via chartChrome(), not CHROME's
+            // var() strings -- Plotly can't resolve those (see theme/colors.ts).
+            textfont: {
+              color: matrix.map((row) => row.map((v) => (Math.abs(v) < 0.4 ? chartChrome().textPrimary : "#ffffff"))),
+              size: 10,
+            },
             hovertemplate: "%{y} vs %{x}<br>r = %{z:.3f}<extra></extra>",
           },
         ]}

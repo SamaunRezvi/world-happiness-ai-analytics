@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { fetchRegression } from "../../api/client";
 import { useAppContext } from "../../state/AppContext";
 import type { RegressionResponse } from "../../api/types";
-import { CATEGORICAL } from "../../theme/colors";
+import { CATEGORICAL, STATUS } from "../../theme/colors";
 import { baseLayout, PLOT_CONFIG } from "../../theme/plotlyLayout";
 import { ChartContainer } from "../ChartContainer";
 import { Plot } from "../PlotlyChart";
 
-const POINT_COLOR = CATEGORICAL[0]; // blue
-const LINE_COLOR = CATEGORICAL[1]; // orange
+const POINT_COLOR = CATEGORICAL[0]; // accent blue
+// Reference's own "GDP vs happiness" example draws the fit line in red,
+// dashed -- matched here exactly rather than reusing a second categorical hue.
+const LINE_COLOR = STATUS.critical;
 
 const X_COLUMN = "GDP per Capita";
 const Y_COLUMN = "Happiness Score";
@@ -76,7 +78,7 @@ export function ScatterRegression() {
               name: "Regression line",
               x: data.line.map((p) => p.x),
               y: data.line.map((p) => p.y),
-              line: { color: LINE_COLOR, width: 2 },
+              line: { color: LINE_COLOR, width: 1.5, dash: "dash" },
               hovertemplate: `${X_COLUMN}: %{x:.2f}<br>Predicted ${Y_COLUMN}: %{y:.3f}<extra></extra>`,
             },
           ]}

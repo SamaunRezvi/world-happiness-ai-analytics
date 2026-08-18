@@ -1,42 +1,61 @@
 import type { Config, Layout } from "plotly.js";
 import Plotly from "plotly.js-dist-min";
-import { CHROME } from "./colors";
+import { CATEGORICAL, chartChrome } from "./colors";
 
 /**
  * Shared Plotly layout chrome (surface color, recessive gridlines/axes,
  * consistent font) so every chart reads as one system rather than each
  * picking its own defaults. Chart-specific fields (titles, axis labels,
  * traces) are merged on top by each component.
+ *
+ * Called fresh on every render (like every chart's `layout` prop already
+ * is) so `chartChrome()` -- literal hex, not `var()`, since Plotly can't
+ * resolve custom properties -- always reflects the live theme.
  */
 export function baseLayout(): Partial<Layout> {
+  const chrome = chartChrome();
   return {
-    paper_bgcolor: CHROME.surface,
-    plot_bgcolor: CHROME.surface,
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(0,0,0,0)",
     font: {
-      family: "system-ui, -apple-system, Segoe UI, sans-serif",
-      color: CHROME.textSecondary,
-      size: 12,
+      family: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, Inter, sans-serif",
+      color: chrome.textSecondary,
+      size: 11,
     },
-    margin: { l: 60, r: 40, t: 40, b: 50 },
+    colorway: [...CATEGORICAL],
+    margin: { l: 58, r: 36, t: 30, b: 50 },
+    hovermode: "closest",
     hoverlabel: {
-      bgcolor: CHROME.surface,
-      bordercolor: CHROME.axisLine,
-      font: { color: CHROME.textPrimary, size: 12 },
+      bgcolor: "rgba(29,29,31,0.94)",
+      bordercolor: "rgba(255,255,255,0.14)",
+      font: {
+        family: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, Inter, sans-serif",
+        color: "#f5f5f7",
+        size: 12,
+      },
+      align: "left",
     },
     xaxis: {
-      gridcolor: CHROME.gridline,
-      linecolor: CHROME.axisLine,
-      zerolinecolor: CHROME.gridline,
-      tickfont: { color: CHROME.textMuted },
+      gridcolor: chrome.gridline,
+      linecolor: chrome.axisLine,
+      zerolinecolor: chrome.gridline,
+      tickfont: { color: chrome.textMuted },
+      title: { font: { color: chrome.textSecondary, size: 12 }, standoff: 12 },
+      showline: false,
+      ticks: "",
     },
     yaxis: {
-      gridcolor: CHROME.gridline,
-      linecolor: CHROME.axisLine,
-      zerolinecolor: CHROME.gridline,
-      tickfont: { color: CHROME.textMuted },
+      gridcolor: chrome.gridline,
+      linecolor: chrome.axisLine,
+      zerolinecolor: chrome.gridline,
+      tickfont: { color: chrome.textMuted },
+      title: { font: { color: chrome.textSecondary, size: 12 }, standoff: 12 },
+      showline: false,
+      ticks: "",
     },
     legend: {
-      font: { color: CHROME.textSecondary },
+      font: { color: chrome.textSecondary, size: 11 },
+      bgcolor: "rgba(0,0,0,0)",
     },
   };
 }
@@ -65,6 +84,8 @@ const DOWNLOAD_SVG_BUTTON = {
 export const PLOT_CONFIG: Partial<Config> = {
   responsive: true,
   displaylogo: false,
+  displayModeBar: "hover",
+  scrollZoom: false,
   modeBarButtonsToRemove: ["lasso2d", "select2d"],
   toImageButtonOptions: { format: "png", filename: "chart" },
   modeBarButtonsToAdd: [DOWNLOAD_SVG_BUTTON],

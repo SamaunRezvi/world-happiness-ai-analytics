@@ -12,17 +12,17 @@ import { CHROME } from "../theme/colors";
 export function MarkdownView({ markdown }: { markdown: string }) {
   const blocks = parseBlocks(markdown);
   return (
-    <div className="flex flex-col gap-2 text-sm" style={{ color: CHROME.textSecondary }}>
+    <div className="flex flex-col gap-3 text-sm leading-6" style={{ color: CHROME.textSecondary }}>
       {blocks.map((block, i) =>
         block.type === "paragraph" ? (
           <p key={i}>{renderBold(block.text)}</p>
         ) : (
           <div key={i} className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="data-table w-full text-left text-xs">
               <thead>
                 <tr>
                   {block.header.map((cell, c) => (
-                    <th key={c} className="border-b px-2 py-1 font-semibold" style={{ borderColor: CHROME.border, color: CHROME.textPrimary }}>
+                    <th key={c} className="border-b px-3 py-2 font-semibold" style={{ borderColor: CHROME.border, color: CHROME.textPrimary }}>
                       {cell}
                     </th>
                   ))}
@@ -32,7 +32,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
                 {block.rows.map((row, r) => (
                   <tr key={r}>
                     {row.map((cell, c) => (
-                      <td key={c} className="border-b px-2 py-1" style={{ borderColor: CHROME.border }}>
+                      <td key={c} className="border-b px-3 py-2" style={{ borderColor: CHROME.border }}>
                         {cell}
                       </td>
                     ))}
@@ -111,7 +111,7 @@ function renderBold(text: string) {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <Fragment key={i}>
-          <strong style={{ color: CHROME.textPrimary }}>{part.slice(2, -2)}</strong>
+          <strong style={{ color: CHROME.textPrimary, fontWeight: 600 }}>{part.slice(2, -2)}</strong>
         </Fragment>
       );
     }

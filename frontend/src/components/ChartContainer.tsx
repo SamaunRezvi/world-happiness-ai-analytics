@@ -9,45 +9,33 @@ interface ChartContainerProps {
   children: ReactNode;
 }
 
-/**
- * Consistent card chrome for every chart: title, optional subtitle
- * (used for unit/normalization caveats -- e.g. "GDP per Capita is a
- * normalized index, not USD"), and a loading/error state so no chart
- * silently shows stale or broken data.
- */
+/** Consistent chart framing and loading/error states for every dashboard view. */
 export function ChartContainer({ title, subtitle, loading, error, children }: ChartContainerProps) {
   return (
-    <div
-      className="rounded-lg p-4 shadow-sm"
-      style={{ backgroundColor: CHROME.surface, border: `1px solid ${CHROME.border}` }}
-    >
-      <h3 className="text-sm font-semibold" style={{ color: CHROME.textPrimary }}>
-        {title}
-      </h3>
+    <section className="chart-card surface-card interactive-card overflow-hidden p-5 sm:p-6">
+      <div className="mb-1 flex items-start justify-between gap-4">
+        <h3 className="text-[15px] font-semibold leading-5 tracking-[-0.02em]" style={{ color: CHROME.textPrimary }}>
+          {title}
+        </h3>
+      </div>
       {subtitle && (
-        <p className="mb-2 text-xs" style={{ color: CHROME.textMuted }}>
+        <p className="mb-3 max-w-3xl text-[11px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
           {subtitle}
         </p>
       )}
-      <div className="relative min-h-[340px]">
+      <div className="relative min-h-[340px]" aria-busy={loading}>
         {loading && (
-          <div
-            className="absolute inset-0 flex items-center justify-center text-sm"
-            style={{ color: CHROME.textMuted }}
-          >
-            Loading…
+          <div className="chart-loading flex items-center justify-center text-xs font-medium" style={{ color: CHROME.textMuted }}>
+            <span className="rounded-full bg-white/75 px-3 py-1.5 shadow-sm backdrop-blur-sm">Loading chart…</span>
           </div>
         )}
         {error && !loading && (
-          <div
-            className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm"
-            style={{ color: STATUS.critical }}
-          >
+          <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm" style={{ color: STATUS.critical }}>
             {error}
           </div>
         )}
         {!loading && !error && children}
       </div>
-    </div>
+    </section>
   );
 }

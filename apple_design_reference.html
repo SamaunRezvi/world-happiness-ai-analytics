@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Design Reference — Apple HIG System</title>
+<style>
+  :root {
+    /* ---- TOKENS: light ---- */
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-raised: #FFFFFF;
+    --border: rgba(0,0,0,0.07);
+    --border-strong: rgba(0,0,0,0.12);
+    --text-primary: #1D1D1F;
+    --text-secondary: #6E6E73;
+    --text-tertiary: #86868B;
+    --accent: #0071E3;
+    --accent-hover: #0077ED;
+    --accent-wash: rgba(0,113,227,0.08);
+    --green: #248A3D;
+    --green-wash: rgba(52,199,89,0.12);
+    --red: #D70015;
+    --red-wash: rgba(255,59,48,0.10);
+    --amber: #C77700;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04), 0 1px 1px rgba(0,0,0,0.03);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+  [data-theme="dark"] {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-raised: #2C2C2E;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --text-primary: #F5F5F7;
+    --text-secondary: #98989D;
+    --text-tertiary: #6E6E73;
+    --accent: #0A84FF;
+    --accent-hover: #3D9BFF;
+    --accent-wash: rgba(10,132,255,0.14);
+    --green: #32D74B;
+    --green-wash: rgba(50,215,75,0.14);
+    --red: #FF453A;
+    --red-wash: rgba(255,69,58,0.14);
+    --amber: #FF9F0A;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow-md: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  ::selection { background: var(--accent-wash); }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .body-row {
+    display: flex;
+    flex: 1;
+  }
+
+  /* ---------- TOP BAR (the ONE deliberate vibrancy/blur moment) ---------- */
+  .topbar {
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 20px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+  .brand .mark {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 11px; font-weight: 700;
+  }
+  .brand .sub { color: var(--text-tertiary); font-weight: 400; }
+
+  .segmented {
+    display: inline-flex;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    padding: 2px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  [data-theme="dark"] .segmented { background: rgba(255,255,255,0.08); }
+  .segmented button {
+    appearance: none; border: none; background: transparent;
+    padding: 5px 14px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--text-secondary);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    font-family: inherit;
+  }
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  [data-theme="dark"] .segmented button.active { background: var(--surface-raised); }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .meta-pill {
+    font-size: 11.5px; color: var(--text-secondary);
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    padding: 4px 10px; border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .theme-toggle {
+    width: 30px; height: 30px; border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-secondary);
+  }
+
+  /* ---------- SIDEBAR (persistent, flat — not a floating card) ---------- */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    background: var(--bg);
+  }
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-tertiary);
+    margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sidebar-label .reset {
+    text-transform: none; letter-spacing: 0; color: var(--accent);
+    font-weight: 500; font-size: 11.5px; cursor: pointer;
+  }
+  .range-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .field {
+    flex: 1;
+    font-size: 13px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    font-family: inherit;
+  }
+  .range-sep { color: var(--text-tertiary); font-size: 12px; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 4px;
+    font-size: 13.5px; color: var(--text-primary);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .check-row:hover { background: color-mix(in srgb, var(--text-primary) 4%, transparent); }
+  .checkbox {
+    width: 17px; height: 17px; border-radius: 5px;
+    border: 1.5px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .checkbox.checked {
+    background: var(--accent); border-color: var(--accent);
+    color: white; font-size: 11px; font-weight: 700;
+  }
+  .search-field {
+    width: 100%; font-size: 13px; padding: 7px 10px 7px 30px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--text-primary);
+    font-family: inherit; position: relative;
+  }
+  .search-wrap { position: relative; margin-bottom: 8px; }
+  .search-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); opacity: 0.4; }
+
+  /* ---------- MAIN CONTENT ---------- */
+  .main { flex: 1; min-width: 0; padding: 28px 32px 60px; }
+  .page-head { margin-bottom: 22px; }
+  .page-eyebrow {
+    font-size: 12px; font-weight: 600; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;
+  }
+  .page-title {
+    font-size: 22px; font-weight: 600; letter-spacing: -0.015em;
+    color: var(--text-primary); margin: 0;
+  }
+  .page-sub {
+    font-size: 13.5px; color: var(--text-secondary); margin-top: 4px;
+    max-width: 640px; line-height: 1.5;
+  }
+
+  .grid {
+    display: flex;
+    gap: 16px;
+  }
+  .grid > .card:first-child { flex: 1.4; }
+  .grid > .card:last-child { flex: 1; }
+  .grid-3 { display: flex; gap: 16px; margin-top: 16px; }
+  .grid-3 > .card { flex: 1; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 18px 20px;
+  }
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.005em; }
+  .card-note { font-size: 11.5px; color: var(--text-tertiary); }
+  .card-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
+
+  /* stat card */
+  .stat-value {
+    font-size: 30px; font-weight: 600; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .stat-label { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+  .stat-delta {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11.5px; font-weight: 600; margin-top: 8px;
+    padding: 2px 7px; border-radius: 5px;
+  }
+  .stat-delta.up { color: var(--green); background: var(--green-wash); }
+  .stat-delta.down { color: var(--red); background: var(--red-wash); }
+
+  /* mini bar chart */
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; margin-top: 8px; }
+  .bar { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; opacity: 0.85; }
+  .bar.alt { background: color-mix(in srgb, var(--text-primary) 15%, transparent); }
+  .bar-labels { display: flex; gap: 6px; margin-top: 6px; }
+  .bar-labels span { flex: 1; text-align: center; font-size: 10px; color: var(--text-tertiary); }
+
+  /* line sparkline via svg */
+  .chart-axis-label { font-size: 10.5px; fill: var(--text-tertiary); }
+
+  /* heatmap */
+  .heat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 6px; }
+  .heat-cell {
+    aspect-ratio: 1; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums;
+    color: white;
+  }
+
+  .btn-primary {
+    background: var(--accent); color: white; border: none;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .footnote {
+    margin-top: 22px; font-size: 11.5px; color: var(--text-tertiary);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  code.spec {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    padding: 1px 5px; border-radius: 4px;
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">W</span>
+      World Happiness <span class="sub">— Analytics</span>
+    </div>
+    <div class="segmented">
+      <button class="active" onclick="showTab('overview', this)">Overview</button>
+      <button onclick="showTab('exploration', this)">Exploration</button>
+      <button onclick="showTab('assistant', this)">AI Assistant</button>
+      <button onclick="showTab('advanced', this)">Advanced</button>
+    </div>
+    <div class="topbar-right">
+      <span class="meta-pill">2015–2023 · 1,367 rows</span>
+      <div class="theme-toggle" onclick="toggleTheme()" title="Toggle appearance">
+        <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="body-row">
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Year range <span class="reset">Reset</span></div>
+      <div class="range-row">
+        <input class="field" value="2015" readonly>
+        <span class="range-sep">–</span>
+        <input class="field" value="2023" readonly>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Region</div>
+      <div class="check-row"><span class="checkbox"></span> Central & Eastern Europe</div>
+      <div class="check-row"><span class="checkbox checked">✓</span> Western Europe</div>
+      <div class="check-row"><span class="checkbox"></span> Sub-Saharan Africa</div>
+      <div class="check-row"><span class="checkbox"></span> South Asia</div>
+      <div class="check-row"><span class="checkbox"></span> East Asia</div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Country</div>
+      <div class="search-wrap">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input class="search-field" placeholder="Search countries…">
+      </div>
+      <div class="check-row"><span class="checkbox"></span> Afghanistan</div>
+      <div class="check-row"><span class="checkbox"></span> Albania</div>
+      <div class="check-row"><span class="checkbox"></span> Algeria</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="tab-overview">
+    <div class="page-head">
+      <div class="page-eyebrow">Overview</div>
+      <h1 class="page-title">Global wellbeing, 2015–2023</h1>
+      <div class="page-sub">Filtered to Western Europe. Adjust the filters on the left to update every chart on this page.</div>
+    </div>
+
+    <div class="grid-3" style="margin-top:0;">
+      <div class="card">
+        <div class="card-note">Avg. happiness score</div>
+        <div class="stat-value">7.02</div>
+        <div class="stat-delta up">▲ 0.7% since 2015</div>
+      </div>
+      <div class="card">
+        <div class="card-note">GDP ↔ happiness correlation</div>
+        <div class="stat-value">0.79</div>
+        <div class="stat-delta up">Strong positive</div>
+      </div>
+      <div class="card">
+        <div class="card-note">Flagged outliers (IQR)</div>
+        <div class="stat-value">34</div>
+        <div class="stat-label">2.49% of filtered rows</div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Happiness score by country</div>
+          <div class="card-note">choropleth</div>
+        </div>
+        <div class="card-desc">Darker = higher reported happiness score</div>
+        <svg viewBox="0 0 480 160" width="100%" height="160">
+          <rect x="40" y="20" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.9"/>
+          <rect x="105" y="20" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.65"/>
+          <rect x="170" y="20" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.4"/>
+          <rect x="235" y="20" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.25"/>
+          <rect x="40" y="70" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.55"/>
+          <rect x="105" y="70" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.8"/>
+          <rect x="170" y="70" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.3"/>
+          <rect x="235" y="70" width="60" height="40" rx="4" fill="var(--accent)" opacity="0.15"/>
+          <text x="40" y="130" class="chart-axis-label">Illustrative — real map uses Plotly choropleth in the actual app</text>
+        </svg>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Score trend</div>
+          <div class="card-note">2015–2023</div>
+        </div>
+        <div class="card-desc">Mean happiness score, filtered region</div>
+        <svg viewBox="0 0 260 110" width="100%" height="110">
+          <polyline points="10,70 40,60 70,65 100,50 130,45 160,35 190,30 220,20 250,18"
+            fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="250" cy="18" r="3.5" fill="var(--accent)"/>
+          <line x1="10" y1="95" x2="250" y2="95" stroke="var(--border-strong)" stroke-width="1"/>
+          <text x="10" y="108" class="chart-axis-label">2015</text>
+          <text x="228" y="108" class="chart-axis-label">2023</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Distribution by region</div>
+          <div class="card-note">box plot</div>
+        </div>
+        <div class="bars">
+          <div class="bar" style="height:60%"></div>
+          <div class="bar alt" style="height:40%"></div>
+          <div class="bar" style="height:80%"></div>
+          <div class="bar alt" style="height:35%"></div>
+          <div class="bar" style="height:55%"></div>
+        </div>
+        <div class="bar-labels">
+          <span>W.EU</span><span>C.EE</span><span>N.A</span><span>S.EA</span><span>SSA</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Correlation matrix</div>
+          <div class="card-note">Pearson r</div>
+        </div>
+        <div class="heat-grid">
+          <div class="heat-cell" style="background:rgba(0,113,227,1)">1.0</div>
+          <div class="heat-cell" style="background:rgba(0,113,227,0.75)">.79</div>
+          <div class="heat-cell" style="background:rgba(0,113,227,0.35);color:var(--text-primary)">.31</div>
+          <div class="heat-cell" style="background:rgba(215,0,21,0.55)">-.73</div>
+          <div class="heat-cell" style="background:rgba(0,113,227,0.55)">.51</div>
+          <div class="heat-cell" style="background:rgba(215,0,21,0.28);color:var(--text-primary)">-.21</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Reference spec only — illustrative charts. Port these exact tokens/components to the real Plotly-backed dashboard.
+    </div>
+    </div>
+
+    <!-- ===================== EXPLORATION ===================== -->
+    <div id="tab-exploration" style="display:none;">
+      <div class="page-head">
+        <div class="page-eyebrow">Exploration</div>
+        <h1 class="page-title">Explore the dataset</h1>
+        <div class="page-sub">Drill into any region or country. Click a bar to filter; use Back to return.</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Average score by region</div>
+            <div class="card-note">click to drill down</div>
+          </div>
+          <div class="bars" style="height:130px;">
+            <div class="bar" style="height:90%"></div>
+            <div class="bar" style="height:55%"></div>
+            <div class="bar" style="height:70%"></div>
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:48%"></div>
+          </div>
+          <div class="bar-labels">
+            <span>W.EU</span><span>N.A</span><span>E.AS</span><span>SSA</span><span>LAT</span><span>S.AS</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">GDP vs happiness</div>
+            <div class="card-note">scatter + fit</div>
+          </div>
+          <svg viewBox="0 0 260 120" width="100%" height="120">
+            <line x1="10" y1="105" x2="250" y2="105" stroke="var(--border-strong)" stroke-width="1"/>
+            <line x1="10" y1="10" x2="10" y2="105" stroke="var(--border-strong)" stroke-width="1"/>
+            <circle cx="40" cy="90" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="70" cy="75" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="95" cy="80" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="120" cy="60" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="150" cy="50" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="175" cy="40" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="200" cy="35" r="3" fill="var(--accent)" opacity="0.55"/>
+            <circle cx="225" cy="22" r="3" fill="var(--accent)" opacity="0.55"/>
+            <line x1="30" y1="95" x2="235" y2="20" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div class="card-title">Filtered rows</div>
+          <div class="card-note">153 of 1,367</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;">
+          <thead>
+            <tr style="text-align:left; color:var(--text-tertiary); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.03em;">
+              <td style="padding:6px 8px; border-bottom:1px solid var(--border);">Country</td>
+              <td style="padding:6px 8px; border-bottom:1px solid var(--border);">Year</td>
+              <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">Score</td>
+              <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">GDP</td>
+            </tr>
+          </thead>
+          <tbody style="font-variant-numeric:tabular-nums;">
+            <tr><td style="padding:7px 8px; border-bottom:1px solid var(--border);">Denmark</td><td style="padding:7px 8px; border-bottom:1px solid var(--border);">2023</td><td style="padding:7px 8px; border-bottom:1px solid var(--border); text-align:right;">7.58</td><td style="padding:7px 8px; border-bottom:1px solid var(--border); text-align:right;">10.96</td></tr>
+            <tr><td style="padding:7px 8px; border-bottom:1px solid var(--border);">Finland</td><td style="padding:7px 8px; border-bottom:1px solid var(--border);">2023</td><td style="padding:7px 8px; border-bottom:1px solid var(--border); text-align:right;">7.74</td><td style="padding:7px 8px; border-bottom:1px solid var(--border); text-align:right;">10.85</td></tr>
+            <tr><td style="padding:7px 8px;">Norway</td><td style="padding:7px 8px;">2023</td><td style="padding:7px 8px; text-align:right;">7.31</td><td style="padding:7px 8px; text-align:right;">11.08</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== AI ASSISTANT ===================== -->
+    <div id="tab-assistant" style="display:none;">
+      <div class="page-head">
+        <div class="page-eyebrow">AI Assistant</div>
+        <h1 class="page-title">Ask the dataset</h1>
+        <div class="page-sub">Answers use the active filters and remember the last 5 exchanges.</div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px; display:flex; gap:8px; align-items:center;">
+        <input class="field" style="flex:1;" placeholder="Ask about trends, regions, countries, or relationships…" readonly>
+        <button class="btn-primary">Ask</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="align-self:flex-end; max-width:70%;">
+          <div style="background:var(--accent); color:white; padding:9px 14px; border-radius:14px 14px 3px 14px; font-size:13.5px;">
+            What's the trend for Finland since 2015?
+          </div>
+        </div>
+
+        <div style="align-self:flex-start; max-width:78%;">
+          <div class="card" style="padding:14px 16px;">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="width:6px; height:6px; border-radius:50%; background:var(--green);"></span>
+              <span style="font-size:11px; color:var(--text-tertiary); font-weight:500;">Analysis complete · 6.1s</span>
+            </div>
+            <div style="font-size:13.5px; color:var(--text-primary); line-height:1.5; margin-bottom:10px;">
+              Finland's happiness score rose from 7.41 in 2015 to 7.74 in 2023, a steady +4.5% climb with no major reversals.
+            </div>
+            <svg viewBox="0 0 260 80" width="100%" height="80">
+              <polyline points="10,55 45,50 80,48 115,40 150,32 185,25 220,15 250,10" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div style="display:flex; gap:6px; margin-top:10px;">
+              <button class="segmented button active" style="border:1px solid var(--border-strong); background:var(--surface); padding:4px 10px; border-radius:6px; font-size:11px; color:var(--text-primary);">Line</button>
+              <button style="border:1px solid var(--border-strong); background:transparent; padding:4px 10px; border-radius:6px; font-size:11px; color:var(--text-secondary);">Bar</button>
+              <button style="border:1px solid var(--border-strong); background:transparent; padding:4px 10px; border-radius:6px; font-size:11px; color:var(--text-secondary);">Table</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== ADVANCED ===================== -->
+    <div id="tab-advanced" style="display:none;">
+      <div class="page-head">
+        <div class="page-eyebrow">Advanced</div>
+        <h1 class="page-title">Compare & detect anomalies</h1>
+        <div class="page-sub">Compare two subsets of the dataset, or scan a metric for statistical outliers.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Comparative analysis</div>
+        </div>
+        <div style="display:flex; gap:16px; margin-top:10px;">
+          <div style="flex:1;">
+            <div class="card-note" style="margin-bottom:6px;">Group A</div>
+            <input class="field" style="width:100%; margin-bottom:6px;" value="Western Europe" readonly>
+            <input class="field" style="width:100%;" value="2015 – 2023" readonly>
+          </div>
+          <div style="flex:1;">
+            <div class="card-note" style="margin-bottom:6px;">Group B</div>
+            <input class="field" style="width:100%; margin-bottom:6px;" value="South Asia" readonly>
+            <input class="field" style="width:100%;" value="2015 – 2023" readonly>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:14px;">Compare</button>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div class="card-title">Anomaly detection</div>
+          <div class="card-note">IQR scan</div>
+        </div>
+        <div class="card-desc">1 of 1,367 observations flagged (outside [2.11, 8.74])</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--red-wash); border-radius:var(--radius-sm); padding:10px 14px; margin-top:8px;">
+          <div>
+            <div style="font-size:13px; font-weight:600;">Afghanistan · 2023</div>
+            <div style="font-size:12px; color:var(--text-secondary);">Happiness score 1.86 — 3.58 below median</div>
+          </div>
+          <span style="width:8px; height:8px; border-radius:50%; background:var(--red);"></span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function showTab(name, btn) {
+        ['overview','exploration','assistant','advanced'].forEach(t => {
+          document.getElementById('tab-' + t).style.display = (t === name) ? 'block' : 'none';
+        });
+        document.querySelectorAll('.segmented button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    </script>
+  </div>
+  </div>
+
+</div>
+
+<script>
+  function toggleTheme() {
+    const body = document.body;
+    const next = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    body.setAttribute('data-theme', next);
+  }
+</script>
+</body>
+</html>

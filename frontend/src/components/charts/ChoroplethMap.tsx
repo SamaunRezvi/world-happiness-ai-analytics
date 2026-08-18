@@ -59,7 +59,7 @@ export function ChoroplethMap() {
       error={error}
     >
       {rows.length === 0 && !loading ? (
-        <div className="flex h-full items-center justify-center text-sm text-gray-400">No data for the current filters.</div>
+        <div className="flex h-full items-center justify-center text-sm text-[var(--text-muted)]">No data for the current filters.</div>
       ) : (
         <Plot
           data={[
@@ -74,7 +74,11 @@ export function ChoroplethMap() {
               zmax: 8,
               colorbar: { title: { text: "Happiness\nScore" } },
               hovertemplate: "%{text}<br>Happiness Score: %{z:.3f}<extra></extra>",
-              marker: { line: { color: "#ffffff", width: 0.5 } },
+              // Literal hex, not a CSS var() string -- Plotly's marker.line.color
+              // doesn't resolve var() (confirmed by inspecting the rendered SVG,
+              // which fell back to Plotly's own default gray instead), unlike
+              // axis/grid colors which use a different, var()-aware code path.
+              marker: { line: { color: "#FFFFFF", width: 0.55 } },
             },
           ]}
           layout={{
@@ -82,9 +86,12 @@ export function ChoroplethMap() {
             geo: {
               showframe: false,
               showcoastlines: false,
+              showland: true,
               projection: { type: "natural earth" },
               bgcolor: "rgba(0,0,0,0)",
-              landcolor: "#f0efec",
+              landcolor: "#ECEEF1",
+              oceancolor: "rgba(0,113,227,0.06)",
+              showocean: true,
             },
           }}
           config={PLOT_CONFIG}
