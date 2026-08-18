@@ -50,41 +50,49 @@ export function CorrelationHeatmap() {
       loading={loading}
       error={error}
     >
-      <Plot
-        data={[
-          {
-            type: "heatmap",
-            x: columns,
-            y: columns,
-            z: matrix,
-            zmin: -1,
-            zmax: 1,
-            colorscale: COLORSCALE,
-            colorbar: { title: { text: "r" } },
-            text: matrix.map((row) => row.map((v) => v.toFixed(2))),
-            texttemplate: "%{text}",
-            // White text on saturated cells, dark text on near-neutral ones --
-            // matches the reference's own heatmap example (its .31/-.21 cells
-            // get the dark-text exception, everything more saturated stays
-            // white). Literal per-theme hex via chartChrome(), not CHROME's
-            // var() strings -- Plotly can't resolve those (see theme/colors.ts).
-            textfont: {
-              color: matrix.map((row) => row.map((v) => (Math.abs(v) < 0.4 ? chartChrome().textPrimary : "#ffffff"))),
-              size: 10,
-            },
-            hovertemplate: "%{y} vs %{x}<br>r = %{z:.3f}<extra></extra>",
-          },
-        ]}
-        layout={{
-          ...baseLayout(),
-          margin: { l: 140, r: 40, t: 20, b: 100 },
-          xaxis: { ...baseLayout().xaxis, tickangle: -40, automargin: true },
-          yaxis: { ...baseLayout().yaxis, autorange: "reversed" },
-        }}
-        config={PLOT_CONFIG}
-        style={{ width: "100%", height: "380px" }}
-        useResizeHandler
-      />
+      {/* A 7x7 labeled matrix needs real horizontal room to stay legible --
+          rather than let Plotly's resize handler squash it to illegibility
+          on a narrow phone, give it a readable floor width and let this
+          wrapper scroll instead. */}
+      <div className="overflow-x-auto">
+        <div style={{ minWidth: "540px" }}>
+          <Plot
+            data={[
+              {
+                type: "heatmap",
+                x: columns,
+                y: columns,
+                z: matrix,
+                zmin: -1,
+                zmax: 1,
+                colorscale: COLORSCALE,
+                colorbar: { title: { text: "r" } },
+                text: matrix.map((row) => row.map((v) => v.toFixed(2))),
+                texttemplate: "%{text}",
+                // White text on saturated cells, dark text on near-neutral ones --
+                // matches the reference's own heatmap example (its .31/-.21 cells
+                // get the dark-text exception, everything more saturated stays
+                // white). Literal per-theme hex via chartChrome(), not CHROME's
+                // var() strings -- Plotly can't resolve those (see theme/colors.ts).
+                textfont: {
+                  color: matrix.map((row) => row.map((v) => (Math.abs(v) < 0.4 ? chartChrome().textPrimary : "#ffffff"))),
+                  size: 10,
+                },
+                hovertemplate: "%{y} vs %{x}<br>r = %{z:.3f}<extra></extra>",
+              },
+            ]}
+            layout={{
+              ...baseLayout(),
+              margin: { l: 140, r: 40, t: 20, b: 100 },
+              xaxis: { ...baseLayout().xaxis, tickangle: -40, automargin: true },
+              yaxis: { ...baseLayout().yaxis, autorange: "reversed" },
+            }}
+            config={PLOT_CONFIG}
+            style={{ width: "100%", height: "380px" }}
+            useResizeHandler
+          />
+        </div>
+      </div>
     </ChartContainer>
   );
 }
