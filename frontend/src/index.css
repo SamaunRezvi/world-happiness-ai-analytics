@@ -177,6 +177,14 @@ a:focus-visible {
   padding: 0 26px;
 }
 
+.app-header-start {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 14px;
+  flex: 0 1 auto;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -206,6 +214,122 @@ a:focus-visible {
 
 .brand-mark svg { width: 13px; height: 13px; }
 .brand-sub { color: var(--text-tertiary); font-weight: 400; margin-left: 1px; }
+
+/* ---------- Mobile/tablet nav: hamburger + slide-in drawer ----------
+   Hidden on desktop (>900px) where the segmented control below has
+   room to sit inline; shown instead of it at <=900px. ---------- */
+.nav-menu-button {
+  display: none;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.nav-menu-button:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.nav-menu-button svg {
+  width: 18px; height: 18px;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round;
+}
+
+.nav-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease);
+}
+.nav-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 95;
+  width: min(300px, 84vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-100%);
+  transition: transform 280ms var(--ease);
+}
+.nav-drawer.open { transform: translateX(0); }
+
+.nav-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 66px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.nav-drawer-close {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.nav-drawer-close:hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); color: var(--text-primary); }
+.nav-drawer-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+
+.nav-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 12px;
+  overflow-y: auto;
+}
+
+.nav-drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+.nav-drawer-item:hover { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.nav-drawer-item[aria-selected="true"] {
+  background: var(--accent-wash);
+  color: var(--accent);
+  font-weight: 600;
+}
+.nav-drawer-check { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.nav-drawer-foot {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.nav-drawer-foot .meta-pill { width: 100%; justify-content: center; }
 
 /* ---------- Segmented tab control ---------- */
 .primary-nav {
@@ -899,15 +1023,34 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
 [data-theme="dark"] .bg-red-50 { background: var(--danger-soft) !important; }
 [data-theme="dark"] .border-black\/\[0\.07\] { border-color: var(--border) !important; }
 
+/* ---------- Horizontally-scrollable chart wrappers (wide matrices on
+   narrow screens): no visible scrollbar, edge fades only where there's
+   more content to reveal, toggled live off scroll position. ---------- */
+.chart-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chart-scroll::-webkit-scrollbar { display: none; }
+.chart-scroll.fade-start { -webkit-mask-image: linear-gradient(to right, transparent, black 28px); mask-image: linear-gradient(to right, transparent, black 28px); }
+.chart-scroll.fade-end { -webkit-mask-image: linear-gradient(to left, transparent, black 28px); mask-image: linear-gradient(to left, transparent, black 28px); }
+.chart-scroll.fade-start.fade-end {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent);
+}
+
 /* ==========================================================================
    Responsive -- mobile-first fallbacks layered on top of the 1280px+
    desktop design. Every breakpoint below is verified overflow-free at its
    floor width (tested 375/414/600/768/900/1024/1120/1280/1440).
    ========================================================================== */
+/* ---- Tier 1: tablet & phone (<=900px) -- hamburger + drawer replaces
+   the inline segmented control; sidebar stacks above content. ---- */
 @media (max-width: 900px) {
-  .app-header { flex-wrap: wrap; height: auto; padding: 12px 16px; gap: 10px 16px; }
+  .app-header { flex-wrap: wrap; height: auto; min-height: 62px; padding: 10px 16px; gap: 10px 14px; }
+  .nav-menu-button { display: inline-flex; }
+  .primary-nav { display: none; }
   .brand-sub { display: none; }
-  .primary-nav { order: 3; flex-basis: 100%; }
   .workspace { display: block; }
   .filter-panel {
     position: relative;
@@ -922,43 +1065,48 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: start;
+    gap: 2px 10px;
   }
-  .content-pane { padding: 20px; min-height: calc(100vh - 118px); }
+  .content-pane { padding: 22px 20px 0; min-height: calc(100vh - 63px); }
+  .page-title { font-size: 24px; }
 }
 
+/* ---- Tier 2: large phone / small tablet portrait (<=680px) ---- */
 @media (max-width: 680px) {
-  .app-header { padding: 10px 14px; }
-  .primary-nav-button { padding: 7px 15px; font-size: 13.5px; }
+  .app-header { padding: 9px 14px; min-height: 58px; }
+  .brand { font-size: 15px; }
+  .meta-pill { font-size: 12.5px; padding: 5px 11px; }
   .filter-scroll { display: flex !important; }
   .filter-panel { padding: 16px 14px !important; }
-  .content-pane { padding: 16px 14px 0; }
+  .content-pane { padding: 18px 14px 0; }
   .page-title { font-size: 22px; }
+  .page-sub { font-size: 14px; }
   .stat-value { font-size: 28px; }
   .analysis-card, .chart-card { padding: 16px !important; }
+  .analysis-card > .eyebrow + h2 { font-size: 17px !important; }
   .message-user { max-width: 88%; }
+  .nav-drawer-item { font-size: 15.5px; min-height: 48px; }
+  /* Only phones actually fall short of this floor -- tablet/laptop/desktop
+     already give this chart more room than 540px in normal flow. */
+  .heatmap-plot-wrap { min-width: 540px; }
 }
 
+/* ---- Tier 3: phone (<=480px) -- tightest padding, no wasted chrome ---- */
 @media (max-width: 480px) {
-  .app-header { padding: 10px 12px; }
-  .brand { font-size: 14.5px; }
+  .app-header { padding: 8px 12px; gap: 8px 10px; }
+  .brand { font-size: 14px; gap: 8px; }
   .brand-mark { width: 24px; height: 24px; font-size: 12px; }
-  /* Below ~420px, 4 full-length tab labels genuinely don't fit in one
-     scrollable row without an awkward mid-label cut at the scroll edge --
-     a 2x2 grid keeps every tab visible and reachable with no scrolling. */
-  .primary-nav { overflow-x: visible; scroll-snap-type: none; }
-  .primary-nav > div {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    width: 100%;
-    gap: 3px;
-  }
-  .primary-nav-button { padding: 8px 10px; font-size: 13px; }
-  .meta-pill { font-size: 12px; padding: 4px 10px; }
+  .meta-pill { font-size: 11.5px; padding: 4px 9px; }
+  .appearance-toggle { width: 32px; height: 32px; }
   .filter-panel { padding: 14px 12px !important; }
-  .content-pane { padding: 14px 12px 0; }
+  .filter-scroll { gap: 14px !important; }
+  .content-pane { padding: 16px 12px 0; }
   .page-title { font-size: 20px; }
   .page-sub { font-size: 13.5px; }
   .stat-value { font-size: 25px; }
   .analysis-card, .chart-card { padding: 14px !important; }
   .primary-button, .secondary-button, .quiet-button { padding-left: 14px; padding-right: 14px; }
+  .nav-drawer { width: min(280px, 88vw); }
+  .nav-drawer-head { height: 58px; padding: 0 10px 0 16px; }
+  .nav-drawer-item { padding: 0 12px; }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchMeta } from "./api/client";
 import { FilterPanel } from "./components/FilterPanel";
 import { AppProvider } from "./state/AppContext";
@@ -24,6 +24,8 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   // Tab selection persists across filter/chart interactions within this session.
   const [activeTab, setActiveTab] = useState<TabId>("overview");
+  const [navOpen, setNavOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [appearance, setAppearance] = useState<Appearance>(() => {
     const saved = window.localStorage.getItem("dashboard-appearance");
     if (saved === "light" || saved === "dark") return saved;
@@ -40,6 +42,32 @@ function App() {
       .then(setMeta)
       .catch((err: Error) => setError(err.message));
   }, []);
+
+  // Drawer nav: lock background scroll while open, close on Escape, and
+  // return focus to the menu button so keyboard users aren't stranded.
+  useEffect(() => {
+    if (!navOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [navOpen]);
+
+  const selectTab = (tab: TabId) => {
+    setActiveTab(tab);
+    setNavOpen(false);
+  };
+
+  const closeNav = () => {
+    setNavOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   if (error) {
     return (
@@ -80,9 +108,22 @@ function App() {
       <div className="app-shell">
         <div className="topbar">
           <header className="app-header">
-            <div className="brand">
-              <span className="brand-mark" aria-hidden="true">W</span>
-              World Happiness <span className="brand-sub">Analytics</span>
+            <div className="app-header-start">
+              <button
+                type="button"
+                ref={menuButtonRef}
+                className="nav-menu-button"
+                aria-label="Open navigation menu"
+                aria-haspopup="dialog"
+                aria-expanded={navOpen}
+                onClick={() => setNavOpen(true)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" /></svg>
+              </button>
+              <div className="brand">
+                <span className="brand-mark" aria-hidden="true">W</span>
+                World Happiness <span className="brand-sub">Analytics</span>
+              </div>
             </div>
             <nav className="primary-nav" aria-label="Dashboard sections">
               <div role="tablist">
@@ -121,6 +162,48 @@ function App() {
             </div>
           </header>
 
+        </div>
+
+        <div className={`nav-drawer-backdrop ${navOpen ? "open" : ""}`} onClick={closeNav} aria-hidden="true" />
+        <div
+          className={`nav-drawer ${navOpen ? "open" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Dashboard sections"
+          inert={navOpen ? undefined : true}
+        >
+          <div className="nav-drawer-head">
+            <div className="brand">
+              <span className="brand-mark" aria-hidden="true">W</span>
+              World Happiness
+            </div>
+            <button type="button" className="nav-drawer-close" aria-label="Close navigation menu" onClick={closeNav}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" /></svg>
+            </button>
+          </div>
+          <nav aria-label="Dashboard sections" className="nav-drawer-list">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`panel-${tab.id}`}
+                onClick={() => selectTab(tab.id)}
+                className="nav-drawer-item"
+              >
+                {tab.label}
+                {activeTab === tab.id && (
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-drawer-check"><path d="m5 12.5 4.5 4.5L19 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="nav-drawer-foot">
+            <span className="meta-pill tabular-nums">
+              {meta.year_min}–{meta.year_max} · {meta.row_count.toLocaleString()} rows
+            </span>
+          </div>
         </div>
 
         <div className="workspace">

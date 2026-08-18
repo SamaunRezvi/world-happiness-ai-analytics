@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchCorrelation } from "../../api/client";
 import { useAppContext } from "../../state/AppContext";
 import { chartChrome, DIVERGING } from "../../theme/colors";
@@ -22,6 +22,8 @@ export function CorrelationHeatmap() {
   const [n, setN] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollEdge, setScrollEdge] = useState({ start: true, end: true });
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +45,27 @@ export function CorrelationHeatmap() {
     };
   }, [filters]);
 
+  // Fade the card edge only on the side that actually has more content to
+  // scroll to -- a quiet, native-feeling "there's more" hint instead of a
+  // bare browser scrollbar, which is what a 7x7 matrix needs on a phone.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const update = () => {
+      setScrollEdge({
+        start: el.scrollLeft <= 1,
+        end: el.scrollLeft >= el.scrollWidth - el.clientWidth - 1,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [matrix]);
+
   return (
     <ChartContainer
       title="Correlation Between Wellbeing Factors"
@@ -53,9 +76,18 @@ export function CorrelationHeatmap() {
       {/* A 7x7 labeled matrix needs real horizontal room to stay legible --
           rather than let Plotly's resize handler squash it to illegibility
           on a narrow phone, give it a readable floor width and let this
-          wrapper scroll instead. */}
-      <div className="overflow-x-auto">
-        <div style={{ minWidth: "540px" }}>
+          wrapper scroll instead. The floor (in CSS, gated to <=680px) only
+          kicks in where the card is genuinely too narrow for it -- at
+          tablet/laptop/desktop widths the card already has more room than
+          that floor, so forcing it there would have clipped the chart's
+          right edge instead of helping (verified: at 1280-1440px, this
+          card's own content width is ~470-520px, narrower than a naive
+          fixed 540px floor would have allowed for). */}
+      <div
+        ref={scrollRef}
+        className={`chart-scroll ${!scrollEdge.start ? "fade-start" : ""} ${!scrollEdge.end ? "fade-end" : ""}`}
+      >
+        <div className="heatmap-plot-wrap">
           <Plot
             data={[
               {
