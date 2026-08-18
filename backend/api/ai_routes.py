@@ -14,6 +14,13 @@ Conversation memory (Task B4) is a single process-wide ``ConversationMemory``
 instance (see ``api/app.py``) -- an appropriate scope for this project (a
 solo-use local dashboard, not a multi-tenant service); a real multi-user
 deployment would key memory per session/user instead.
+
+``run_pipeline`` classifies non-analytical input (greetings, thanks,
+"what can you do") before running the code-generation pipeline (see
+``llm.intent``) -- those turns get a fixed friendly reply and are never
+added to conversation memory, so they can't pollute follow-up context or
+waste an LLM call generating code for input that was never a question.
+An overly long ``question`` is also rejected up front (``MAX_QUESTION_LENGTH``).
 """
 
 from __future__ import annotations
@@ -32,6 +39,12 @@ from llm.provider import LLMProviderError, get_provider
 logger = logging.getLogger(__name__)
 
 bp = Blueprint("ai", __name__, url_prefix="/api/ai")
+
+# A natural-language question is normally a sentence or two; this is a
+# generous ceiling (a long paragraph) that still blocks pathological
+# input before it reaches the LLM, rather than spending a full pipeline
+# run on something that was never a real question.
+MAX_QUESTION_LENGTH = 1000
 
 
 def _connection():
@@ -73,6 +86,8 @@ def ai_query():
     question = (body.get("question") or "").strip()
     if not question:
         return jsonify({"error": "'question' is required."}), 400
+    if len(question) > MAX_QUESTION_LENGTH:
+        return jsonify({"error": f"Question is too long ({len(question)} characters) -- please ask something shorter (under {MAX_QUESTION_LENGTH})."}), 400
 
     connection = _connection()
     categorical_filters, range_filters = _filters_from_values(
@@ -114,7 +129,7 @@ def ai_query():
                 "caption_error": caption_error,
             }
 
-        if result.formatted_answer:
+        if result.formatted_answer and not result.is_chitchat:
             memory.add(question, result.formatted_answer)
 
     return jsonify(payload)

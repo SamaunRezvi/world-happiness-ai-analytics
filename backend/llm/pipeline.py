@@ -11,6 +11,14 @@ auto-retry with corrected code (Task B2's specified retry policy), then
 re-executed. If it fails again, the pipeline stops and reports a clear
 error -- no unbounded retry loop.
 
+Before Phase 1, ``llm.intent.is_analytical_question`` classifies the
+input as an analytical data question or non-analytical chit-chat
+(greeting, thanks, "what can you do", empty). Non-analytical input
+short-circuits with a fixed friendly reply and never reaches code
+generation -- fixes a real bug where "hello" was sent through the full
+pipeline, produced an arbitrary/nonsensical filter, and wasted 8-15s on
+a call that could never succeed.
+
 Task B4 (conversation context): pass a ``ConversationMemory`` to include
 recent Q&A history in the code-generation prompt, so follow-up questions
 ("what about just for 2023?") resolve against the prior turn. The
@@ -38,6 +46,7 @@ import duckdb
 import pandas as pd
 
 from data.loader import DEFAULT_TABLE_NAME, inspect_schema
+from llm.intent import CHITCHAT_REPLY, is_analytical_question
 from llm.memory import ConversationMemory
 from llm.prompts import (
     build_code_generation_system_prompt,
@@ -104,6 +113,10 @@ class PipelineResult:
     ``{"phase1_generate": 1.2, "phase2_execute": 0.01, "phase3_format": 0.9,
     "total": 2.15}``, with ``retry_generate``/``retry_execute`` present
     only when a retry happened."""
+    is_chitchat: bool = False
+    """True when intent classification short-circuited before Phase 1 --
+    ``formatted_answer`` is a fixed friendly reply, not a real analysis,
+    so callers should not add this turn to conversation memory."""
 
     def to_dict(self) -> dict:
         """Return a JSON-serializable dict representation."""
@@ -119,6 +132,7 @@ class PipelineResult:
             "error": self.error,
             "formatting_error": self.formatting_error,
             "elapsed_seconds": self.elapsed_seconds,
+            "is_chitchat": self.is_chitchat,
         }
 
 
@@ -170,6 +184,25 @@ def run_pipeline(
             formatted_answer=None,
             error=error_msg,
             elapsed_seconds=elapsed,
+        )
+
+    t_intent = time.perf_counter()
+    analytical = is_analytical_question(question, provider)
+    elapsed["intent_classification"] = time.perf_counter() - t_intent
+
+    if not analytical:
+        logger.info("Classified as non-analytical, skipping the pipeline: %r", question)
+        elapsed["total"] = time.perf_counter() - total_start
+        return PipelineResult(
+            question=question,
+            code="",
+            sandbox_result=SandboxResult(success=True, result=None),
+            retried=False,
+            initial_code="",
+            formatted_answer=CHITCHAT_REPLY,
+            error=None,
+            elapsed_seconds=elapsed,
+            is_chitchat=True,
         )
 
     schema = inspect_schema(connection, table_name)

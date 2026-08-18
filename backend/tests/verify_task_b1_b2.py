@@ -10,6 +10,12 @@ filtered queries, a trend-over-time query, and several questions phrased
 with informal synonyms (wellbeing/income/trust) to demonstrate B1's
 synonym-mapping requirement across 10+ varied phrasings.
 
+Also verifies the intent-classification fix (``llm.intent``): a set of
+non-analytical inputs ("hello", "thanks", ...) must short-circuit before
+Phase 1 instead of wasting a full pipeline run on an unanswerable
+question -- and, critically, this same benchmark's 11 real questions
+must ALL still be classified as analytical (zero false positives).
+
 Usage (from backend/):
     python -m tests.verify_task_b1_b2
 """
@@ -23,6 +29,26 @@ from llm.pipeline import run_pipeline
 from llm.provider import LLMProviderError, get_provider
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+# Verified by hand against the pre-fix pipeline (see the intent-classification
+# fix's commit message for the full before/after): asking "hello" ran the full
+# 3-phase pipeline, generated the arbitrary/nonsensical code
+# `df[df["Country"] == "Albania"]` (which doesn't even satisfy the sandbox's
+# "must assign to `result`" contract), failed execution, and took ~7.9s --
+# all for an input that was never a real question.
+BEFORE_FIX_HELLO_OBSERVED = {
+    "code": 'df[df["Country"] == "Albania"]',
+    "execution_success": False,
+    "elapsed_total_seconds": 7.955,
+}
+
+# Deliberately mixes: exact heuristic-tier phrases ("hello", "hi", "thanks"),
+# an LLM-classifier-tier case that isn't a literal greeting ("what can you
+# do?", "who are you" -- these ask about the assistant, not the data), and
+# one borderline-short-but-real question ("trend") that must NOT be
+# misclassified as chit-chat despite being a single word.
+CHITCHAT_CASES = ["hello", "hi", "thanks", "what can you do?", "who are you"]
+NOT_CHITCHAT_EDGE_CASES = ["trend", "happiness", "top 5"]
 
 QUESTIONS = [
     # Simple lookups / filters
@@ -44,8 +70,51 @@ QUESTIONS = [
 ]
 
 
+def _run_intent_section(provider, connection) -> tuple[int, int]:
+    """Run the chit-chat + not-chit-chat cases; return (passed, total)."""
+    passed = 0
+    total = 0
+
+    print("=" * 80)
+    print("INTENT CLASSIFICATION FIX -- BEFORE (recorded observation, not re-executed)")
+    print("=" * 80)
+    print('Question: "hello"')
+    print(f"  Generated code:      {BEFORE_FIX_HELLO_OBSERVED['code']!r}")
+    print(f"  Execution succeeded: {BEFORE_FIX_HELLO_OBSERVED['execution_success']}")
+    print(f"  Elapsed (total):     {BEFORE_FIX_HELLO_OBSERVED['elapsed_total_seconds']:.3f}s")
+    print("  -> ran the full 3-phase pipeline for an input that was never a question.\n")
+
+    print("=" * 80)
+    print("INTENT CLASSIFICATION FIX -- AFTER (live run, chit-chat cases)")
+    print("=" * 80)
+    for question in CHITCHAT_CASES:
+        total += 1
+        outcome = run_pipeline(question, provider, connection)
+        elapsed = outcome.elapsed_seconds.get("total", 0.0)
+        ok = outcome.is_chitchat
+        passed += ok
+        status = "PASS" if ok else "FAIL (should have been classified as chit-chat)"
+        print(f'[{status}] "{question}"')
+        print(f"  is_chitchat: {outcome.is_chitchat}  |  elapsed: {elapsed:.3f}s")
+        print(f"  reply: {outcome.formatted_answer}\n")
+
+    print("=" * 80)
+    print("INTENT CLASSIFICATION FIX -- edge cases that must NOT be misclassified")
+    print("=" * 80)
+    for question in NOT_CHITCHAT_EDGE_CASES:
+        total += 1
+        outcome = run_pipeline(question, provider, connection)
+        ok = not outcome.is_chitchat
+        passed += ok
+        status = "PASS" if ok else "FAIL (misclassified as chit-chat -- false positive!)"
+        print(f'[{status}] "{question}"')
+        print(f"  is_chitchat: {outcome.is_chitchat}  |  code: {outcome.code!r}\n")
+
+    return passed, total
+
+
 def main() -> None:
-    """Run every question in QUESTIONS through the pipeline and print results."""
+    """Run the intent-classification checks, then every question in QUESTIONS."""
     try:
         provider = get_provider()
     except LLMProviderError as exc:
@@ -57,8 +126,16 @@ def main() -> None:
 
     connection, _cleaning_report = load_dataset()
 
-    print(f"Using provider: {type(provider).__name__} (model={getattr(provider, 'model', '?')})")
+    print(f"Using provider: {type(provider).__name__} (model={getattr(provider, 'model', '?')})\n")
+
+    intent_passed, intent_total = _run_intent_section(provider, connection)
+
+    print("=" * 80)
+    print(f"B1 BENCHMARK -- confirming no regression (all {len(QUESTIONS)} must be is_chitchat=False)")
+    print("=" * 80)
     print(f"Running {len(QUESTIONS)} questions through the pipeline...\n")
+
+    benchmark_false_positives: list[str] = []
 
     for i, question in enumerate(QUESTIONS, start=1):
         print("=" * 80)
@@ -70,6 +147,10 @@ def main() -> None:
         except LLMProviderError as exc:
             print(f"PROVIDER ERROR: {exc}")
             continue
+
+        print(f"is_chitchat: {outcome.is_chitchat}" + ("  <-- FALSE POSITIVE!" if outcome.is_chitchat else ""))
+        if outcome.is_chitchat:
+            benchmark_false_positives.append(question)
 
         print(f"\nGenerated code{' (after 1 retry)' if outcome.retried else ''}:")
         print(outcome.code)
@@ -85,6 +166,15 @@ def main() -> None:
         print("\nFormatted answer:")
         print(outcome.formatted_answer)
         print()
+
+    print("=" * 80)
+    print("SUMMARY")
+    print("=" * 80)
+    print(f"Intent classification cases: {intent_passed}/{intent_total} passed")
+    print(
+        f"B1 benchmark false positives: {len(benchmark_false_positives)}/{len(QUESTIONS)} "
+        f"({benchmark_false_positives if benchmark_false_positives else 'none'})"
+    )
 
 
 if __name__ == "__main__":
