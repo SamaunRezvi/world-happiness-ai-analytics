@@ -198,7 +198,7 @@ export function ComparativeAnalysisSection() {
         Comparative Analysis
       </h2>
       <p className="mb-5 max-w-3xl text-[13.5px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
-        Compare two subsets of the dataset — two regions, two time periods, or both — across every wellbeing factor.
+        Compare two subsets of the dataset, such as two regions or two time periods, across every wellbeing factor.
       </p>
 
       <div className="mb-4 flex flex-col gap-4 sm:flex-row">
@@ -231,7 +231,7 @@ export function ComparativeAnalysisSection() {
             <>
               <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
                 {response.group_a_label} (n={response.group_a_n}) vs {response.group_b_label} (n={response.group_b_n})
-                — % difference per metric, {response.group_b_label} relative to {response.group_a_label}.
+                {" "}· % difference per metric, {response.group_b_label} relative to {response.group_a_label}.
               </p>
               <Plot
                 data={buildDiffChart(response)}

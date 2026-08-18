@@ -82,7 +82,7 @@ function App() {
           <header className="app-header">
             <div className="brand">
               <span className="brand-mark" aria-hidden="true">W</span>
-              World Happiness <span className="brand-sub">— Analytics</span>
+              World Happiness <span className="brand-sub">Analytics</span>
             </div>
             <nav className="primary-nav" aria-label="Dashboard sections">
               <div role="tablist">
@@ -130,6 +130,9 @@ function App() {
             {activeTab === "exploration" && <ExplorationTab />}
             {activeTab === "ai" && <AIAssistantTab />}
             {activeTab === "advanced" && <AdvancedTab />}
+            <footer className="app-footer">
+              <p>© 2026 Samaun Rezvi. All rights reserved.</p>
+            </footer>
           </main>
         </div>
       </div>

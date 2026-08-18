@@ -199,8 +199,8 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
         <div className="overflow-x-auto">
           {!canRenderChart && overrideType !== "table" && (
             <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
-              Not enough {overrideType === "scatter" ? "numeric columns" : "suitable columns"} for a {overrideType} chart
-              — showing a table instead.
+              Not enough {overrideType === "scatter" ? "numeric columns" : "suitable columns"} for a {overrideType} chart.
+              Showing a table instead.
             </p>
           )}
           <table className="data-table w-full text-left text-sm">

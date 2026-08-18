@@ -166,7 +166,7 @@ export function AnomalyDetectionSection() {
                     <p className="mt-0.5 text-sm" style={{ color: CHROME.textSecondary }}>
                       {response.column} {f.value} ({f.deviation_from_median >= 0 ? "+" : ""}
                       {f.deviation_from_median} vs. median)
-                      {f.explanation ? ` — ${f.explanation}` : ""}
+                      {f.explanation ? ` · ${f.explanation}` : ""}
                     </p>
                   </div>
                   <span className="status-dot critical shrink-0" aria-hidden="true" />
