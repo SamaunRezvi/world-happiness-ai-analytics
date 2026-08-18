@@ -117,5 +117,5 @@ export function TimeSeriesDualAxis() {
 }
 
 function EmptyState() {
-  return <div className="flex h-full items-center justify-center text-sm text-[var(--text-muted)]">No data for the current filters.</div>;
+  return <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-muted)]">No data for the current filters.</div>;
 }

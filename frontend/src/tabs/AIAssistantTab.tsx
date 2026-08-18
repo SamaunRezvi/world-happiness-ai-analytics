@@ -118,8 +118,8 @@ export function AIAssistantTab() {
       <div className="flex flex-col gap-4">
         <section className="assistant-composer surface-card p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[11px] text-[var(--text-tertiary)]">Current scope: {filterSummary}</p>
-            <button type="button" onClick={handleReset} className="quiet-button px-3 text-xs">
+            <p className="text-[12.5px] text-[var(--text-tertiary)]">Current scope: {filterSummary}</p>
+            <button type="button" onClick={handleReset} className="quiet-button px-3 text-sm">
               Reset conversation
             </button>
           </div>
@@ -133,7 +133,7 @@ export function AIAssistantTab() {
                 if (event.key === "Enter") handleAsk();
               }}
               placeholder="Ask about trends, regions, countries, or relationships…"
-              className="control min-h-12 flex-1 px-4 py-2.5 text-sm"
+              className="control min-h-12 flex-1 px-4 py-2.5 text-[15px]"
               disabled={loading}
             />
             <button
@@ -145,19 +145,19 @@ export function AIAssistantTab() {
               {loading ? `Working · ${(elapsedMs / 1000).toFixed(1)}s` : "Ask"}
             </button>
           </div>
-          <p className="mt-3 text-[11px] leading-4 text-[var(--text-muted)]">
+          <p className="mt-3 text-[12.5px] leading-[1.4] text-[var(--text-muted)]">
             Uses the active global filters and remembers the last {HISTORY_LIMIT} exchanges for follow-up questions.
           </p>
         </section>
 
         {previousTurns.length > 0 && (
           <section aria-label="Previous conversation" className="flex flex-col gap-4">
-            <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)]">
+            <p className="px-1 text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)]">
               Previous exchanges · {previousTurns.length}/{HISTORY_LIMIT}
             </p>
             {previousTurns.map((turn, index) => (
               <div key={`${turn.question}-${index}`} className="flex flex-col gap-2.5">
-                <div className="message-user px-4 py-2.5 text-sm">{turn.question}</div>
+                <div className="message-user px-4 py-2.5 text-[15px]">{turn.question}</div>
                 <div className="message-assistant px-5 py-4">
                   <MarkdownView markdown={turn.answer} />
                 </div>
@@ -167,30 +167,30 @@ export function AIAssistantTab() {
         )}
 
         {loading && (
-          <div className="analysis-loading message-assistant flex items-center gap-4 px-5 py-4 text-sm text-[var(--text-secondary)]" aria-live="polite">
+          <div className="analysis-loading message-assistant flex items-center gap-4 px-5 py-4 text-[15px] text-[var(--text-secondary)]" aria-live="polite">
             <span className="analysis-orbit" aria-hidden="true"><span /></span>
             <div className="min-w-0 flex-1">
               <p className="font-medium text-[var(--text-primary)]">Analyzing the current view</p>
-              <p className="text-[11px] text-[var(--text-muted)]">Generating the query, result, and explanation · {(elapsedMs / 1000).toFixed(1)}s</p>
+              <p className="text-[12.5px] text-[var(--text-muted)]">Generating the query, result, and explanation · {(elapsedMs / 1000).toFixed(1)}s</p>
               <span className="analysis-progress mt-2" aria-hidden="true"><span /></span>
             </div>
           </div>
         )}
 
         {requestError && (
-          <div className="surface-card border-red-200/80 bg-red-50/70 p-4 text-sm" style={{ color: STATUS.critical }}>
+          <div className="surface-card border-red-200/80 bg-red-50/70 p-4 text-[15px]" style={{ color: STATUS.critical }}>
             {requestError}
           </div>
         )}
 
         {response && (
           <section className="flex flex-col gap-3" aria-label="Current answer">
-            <div className="message-user px-4 py-2.5 text-sm">{response.question}</div>
+            <div className="message-user px-4 py-2.5 text-[15px]">{response.question}</div>
             <div className="message-assistant message-assistant-active w-full max-w-none overflow-hidden p-5 sm:p-6">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5">
                   <span className={`status-dot ${response.execution_success ? "good" : "critical"}`} aria-hidden="true" />
-                  <span className="text-[11px] font-medium text-[var(--text-tertiary)]">
+                  <span className="text-[12.5px] font-medium text-[var(--text-tertiary)]">
                     {response.execution_success ? "Analysis complete" : "Analysis failed"} · {response.elapsed_seconds.total?.toFixed(1)}s
                     {response.retried ? " · retried once" : ""}
                   </span>
@@ -208,7 +208,7 @@ export function AIAssistantTab() {
               </div>
 
               {!response.execution_success && (
-                <p className="rounded-xl bg-red-50/70 px-4 py-3 text-sm" style={{ color: STATUS.critical }}>
+                <p className="rounded-xl bg-red-50/70 px-4 py-3 text-[15px]" style={{ color: STATUS.critical }}>
                   {response.error ?? response.execution_error ?? "The query could not be executed."}
                   {response.retried && " (a retry was attempted and also failed)"}
                 </p>
@@ -227,7 +227,7 @@ export function AIAssistantTab() {
 
               {response.formatted_answer && <MarkdownView markdown={response.formatted_answer} />}
               {!response.formatted_answer && response.formatting_error && (
-                <p className="text-sm italic" style={{ color: CHROME.textMuted }}>
+                <p className="text-[15px] italic" style={{ color: CHROME.textMuted }}>
                   Narrative unavailable: {response.formatting_error}
                 </p>
               )}
@@ -244,8 +244,8 @@ export function AIAssistantTab() {
               </svg>
             </span>
             <div>
-              <p className="text-sm font-medium text-[var(--text-primary)]">Your analysis will appear here</p>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">Try asking for a regional comparison or a trend over time.</p>
+              <p className="text-[15px] font-medium text-[var(--text-primary)]">Your analysis will appear here</p>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">Try asking for a regional comparison or a trend over time.</p>
             </div>
           </div>
         )}

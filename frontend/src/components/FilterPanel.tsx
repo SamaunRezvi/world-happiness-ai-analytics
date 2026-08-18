@@ -42,7 +42,7 @@ export function FilterPanel() {
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
             <select
               aria-label="Start year"
-              className="control w-full px-2.5 py-1.5 text-sm"
+              className="control w-full px-2.5 py-1.5 text-[15px]"
               value={filters.yearMin}
               onChange={(event) => setYearRange(Number(event.target.value), Math.max(filters.yearMax, Number(event.target.value)))}
             >
@@ -52,10 +52,10 @@ export function FilterPanel() {
                 </option>
               ))}
             </select>
-            <span className="text-[11px] text-[var(--text-muted)]">to</span>
+            <span className="text-[12.5px] text-[var(--text-muted)]">to</span>
             <select
               aria-label="End year"
-              className="control w-full px-2.5 py-1.5 text-sm"
+              className="control w-full px-2.5 py-1.5 text-[15px]"
               value={filters.yearMax}
               onChange={(event) => setYearRange(Math.min(filters.yearMin, Number(event.target.value)), Number(event.target.value))}
             >
@@ -75,9 +75,9 @@ export function FilterPanel() {
               <span className="font-medium normal-case tracking-normal text-[var(--accent)]">{filters.regions.length} selected</span>
             )}
           </div>
-          <div className="max-h-44 overflow-y-auto">
+          <div className="max-h-60 overflow-y-auto">
             {meta.regions.map((region) => (
-              <label key={region} className="filter-option flex cursor-pointer items-start gap-2.5 px-1 py-1.5 text-[13.5px] leading-[1.35]">
+              <label key={region} className="filter-option flex cursor-pointer items-start gap-2.5 px-1 py-1.5 text-[15px] leading-[1.35]">
                 <input
                   type="checkbox"
                   className="mt-0.5 shrink-0"
@@ -108,14 +108,14 @@ export function FilterPanel() {
               placeholder="Search countries…"
               value={countrySearch}
               onChange={(event) => setCountrySearch(event.target.value)}
-              className="control w-full py-1.5 pl-8 pr-3 text-sm"
+              className="control w-full py-1.5 pl-8 pr-3 text-[15px]"
             />
           </div>
           <select
             multiple
             size={8}
             aria-label="Countries"
-            className="control country-select h-44 w-full px-1.5 py-1.5 text-[13px]"
+            className="control country-select h-44 w-full px-1.5 py-1.5 text-[14.5px]"
             value={filters.countries}
             onChange={(event) => setCountries(Array.from(event.target.selectedOptions, (option) => option.value))}
           >
@@ -125,7 +125,7 @@ export function FilterPanel() {
               </option>
             ))}
           </select>
-          <p className="mt-2 text-[10px] leading-4 text-[var(--text-tertiary)]">Hold Ctrl or Command to select multiple countries.</p>
+          <p className="mt-2 text-[11.5px] leading-[1.4] text-[var(--text-tertiary)]">Hold Ctrl or Command to select multiple countries.</p>
         </div>
       </div>
     </aside>

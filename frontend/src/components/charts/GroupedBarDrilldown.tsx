@@ -149,7 +149,7 @@ export function GroupedBarDrilldown() {
         <button
           type="button"
           onClick={() => setSelectedRegion(null)}
-          className="secondary-button mb-2 min-h-8 px-3 py-1 text-xs"
+          className="secondary-button mb-2 min-h-8 px-3 py-1 text-sm"
         >
           ← Back to regions
         </button>

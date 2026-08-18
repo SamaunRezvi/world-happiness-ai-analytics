@@ -51,8 +51,8 @@ function App() {
           <p className="mb-2 text-base font-semibold" style={{ color: STATUS.critical }}>
             Could not load the dashboard
           </p>
-          <p className="text-sm text-[var(--text-secondary)]">{error}</p>
-          <p className="mt-4 text-xs text-[var(--text-muted)]">
+          <p className="text-[15px] text-[var(--text-secondary)]">{error}</p>
+          <p className="mt-4 text-sm text-[var(--text-muted)]">
             Make sure the Flask backend is running: <code>python run.py</code> in <code>backend/</code>.
           </p>
         </div>
@@ -63,7 +63,7 @@ function App() {
   if (!meta) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-sm text-[var(--text-muted)]">
+        <div className="flex flex-col items-center gap-4 text-[15px] text-[var(--text-muted)]">
           <div className="loading-dots" aria-hidden="true">
             <span />
             <span />

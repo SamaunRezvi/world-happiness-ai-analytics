@@ -12,13 +12,13 @@ import { CHROME } from "../theme/colors";
 export function MarkdownView({ markdown }: { markdown: string }) {
   const blocks = parseBlocks(markdown);
   return (
-    <div className="flex flex-col gap-3 text-sm leading-6" style={{ color: CHROME.textSecondary }}>
+    <div className="flex flex-col gap-3 text-[15px] leading-7" style={{ color: CHROME.textSecondary }}>
       {blocks.map((block, i) =>
         block.type === "paragraph" ? (
           <p key={i}>{renderBold(block.text)}</p>
         ) : (
           <div key={i} className="overflow-x-auto">
-            <table className="data-table w-full text-left text-xs">
+            <table className="data-table w-full text-left text-sm">
               <thead>
                 <tr>
                   {block.header.map((cell, c) => (

@@ -37,20 +37,20 @@ function GroupEditor({
     <div className="nested-glass flex-1 rounded-[14px] p-4">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="inline-block h-2 w-2 rounded-full shadow-[0_0_0_4px_rgba(0,0,0,0.025)]" style={{ backgroundColor: color }} />
-        <span className="text-[11px] font-semibold uppercase tracking-[0.07em]" style={{ color: CHROME.textMuted }}>
+        <span className="text-[12.5px] font-semibold uppercase tracking-[0.07em]" style={{ color: CHROME.textMuted }}>
           {title}
         </span>
       </div>
-      <label className="mb-1.5 block text-xs font-medium" style={{ color: CHROME.textSecondary }}>
+      <label className="mb-1.5 block text-sm font-medium" style={{ color: CHROME.textSecondary }}>
         Label
       </label>
       <input
         type="text"
         value={value.label}
         onChange={(e) => onChange({ ...value, label: e.target.value })}
-        className="control mb-3 w-full px-3 py-1.5 text-sm"
+        className="control mb-3 w-full px-3 py-1.5 text-[15px]"
       />
-      <label className="mb-1.5 block text-xs font-medium" style={{ color: CHROME.textSecondary }}>
+      <label className="mb-1.5 block text-sm font-medium" style={{ color: CHROME.textSecondary }}>
         Region
       </label>
       <select
@@ -68,7 +68,7 @@ function GroupEditor({
           const nextLabel = labelMatchesOldRegion ? newRegion || "All regions" : value.label;
           onChange({ ...value, region: newRegion, label: nextLabel });
         }}
-        className="control mb-3 w-full px-3 py-1.5 text-sm"
+        className="control mb-3 w-full px-3 py-1.5 text-[15px]"
       >
         <option value="">All regions</option>
         {regions.map((r) => (
@@ -77,14 +77,14 @@ function GroupEditor({
           </option>
         ))}
       </select>
-      <label className="mb-1.5 block text-xs font-medium" style={{ color: CHROME.textSecondary }}>
+      <label className="mb-1.5 block text-sm font-medium" style={{ color: CHROME.textSecondary }}>
         Year range
       </label>
       <div className="flex items-center gap-2">
         <select
           value={value.yearMin}
           onChange={(e) => onChange({ ...value, yearMin: Number(e.target.value) })}
-          className="control w-full px-3 py-1.5 text-sm"
+          className="control w-full px-3 py-1.5 text-[15px]"
         >
           {yearOptions.map((y) => (
             <option key={y} value={y} disabled={y > value.yearMax}>
@@ -92,13 +92,13 @@ function GroupEditor({
             </option>
           ))}
         </select>
-        <span className="text-xs" style={{ color: CHROME.textMuted }}>
+        <span className="text-sm" style={{ color: CHROME.textMuted }}>
           to
         </span>
         <select
           value={value.yearMax}
           onChange={(e) => onChange({ ...value, yearMax: Number(e.target.value) })}
-          className="control w-full px-3 py-1.5 text-sm"
+          className="control w-full px-3 py-1.5 text-[15px]"
         >
           {yearOptions.map((y) => (
             <option key={y} value={y} disabled={y < value.yearMin}>
@@ -197,7 +197,7 @@ export function ComparativeAnalysisSection() {
       <h2 className="mb-1 text-lg font-semibold tracking-[-0.025em]" style={{ color: CHROME.textPrimary }}>
         Comparative Analysis
       </h2>
-      <p className="mb-5 max-w-3xl text-[12px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
+      <p className="mb-5 max-w-3xl text-[13.5px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
         Compare two subsets of the dataset — two regions, two time periods, or both — across every wellbeing factor.
       </p>
 
@@ -216,7 +216,7 @@ export function ComparativeAnalysisSection() {
       </button>
 
       {requestError && (
-        <p className="mt-4 rounded-xl bg-red-50/70 px-4 py-3 text-sm" style={{ color: STATUS.critical }}>
+        <p className="mt-4 rounded-xl bg-red-50/70 px-4 py-3 text-[15px]" style={{ color: STATUS.critical }}>
           {requestError}
         </p>
       )}
@@ -224,12 +224,12 @@ export function ComparativeAnalysisSection() {
       {response && (
         <div className="mt-6 border-t border-black/[0.07] pt-5">
           {response.error ? (
-            <p className="text-sm" style={{ color: STATUS.critical }}>
+            <p className="text-[15px]" style={{ color: STATUS.critical }}>
               {response.error}
             </p>
           ) : (
             <>
-              <p className="mb-2 text-xs" style={{ color: CHROME.textMuted }}>
+              <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
                 {response.group_a_label} (n={response.group_a_n}) vs {response.group_b_label} (n={response.group_b_n})
                 — % difference per metric, {response.group_b_label} relative to {response.group_a_label}.
               </p>

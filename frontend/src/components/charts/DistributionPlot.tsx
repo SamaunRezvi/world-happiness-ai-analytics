@@ -62,7 +62,7 @@ export function DistributionPlot() {
   return (
     <ChartContainer title="Happiness Score Distribution by Region" loading={loading} error={error}>
       {regions.length === 0 && !loading ? (
-        <div className="flex h-full items-center justify-center text-sm text-[var(--text-muted)]">No data for the current filters.</div>
+        <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-muted)]">No data for the current filters.</div>
       ) : (
         <Plot
           data={regions.map((region) => ({

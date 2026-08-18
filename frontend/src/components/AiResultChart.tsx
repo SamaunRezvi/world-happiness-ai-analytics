@@ -177,7 +177,7 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-xs leading-5" style={{ color: CHROME.textMuted }}>
+        <p className="max-w-2xl text-sm leading-6" style={{ color: CHROME.textMuted }}>
           {chart.caption ?? (chart.caption_error ? "" : "")}
         </p>
         <div className="segmented-control shrink-0" aria-label="Chart type">
@@ -185,7 +185,7 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
             <button
               key={opt.value}
               type="button"
-              className="segment-button min-h-7 px-2.5 py-1 text-[11px]"
+              className="segment-button min-h-7 px-2.5 py-1 text-[12.5px]"
               aria-selected={overrideType === opt.value}
               onClick={() => setOverrideType(opt.value)}
             >
@@ -198,12 +198,12 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
       {overrideType === "table" || !canRenderChart ? (
         <div className="overflow-x-auto">
           {!canRenderChart && overrideType !== "table" && (
-            <p className="mb-2 text-xs" style={{ color: CHROME.textMuted }}>
+            <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
               Not enough {overrideType === "scatter" ? "numeric columns" : "suitable columns"} for a {overrideType} chart
               — showing a table instead.
             </p>
           )}
-          <table className="data-table w-full text-left text-xs">
+          <table className="data-table w-full text-left text-sm">
             <thead>
               <tr>
                 {columns.map((c) => (

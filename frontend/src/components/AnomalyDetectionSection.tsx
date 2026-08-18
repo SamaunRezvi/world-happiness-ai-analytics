@@ -97,7 +97,7 @@ export function AnomalyDetectionSection() {
       <h2 className="mb-1 text-lg font-semibold tracking-[-0.025em]" style={{ color: CHROME.textPrimary }}>
         Anomaly Detection
       </h2>
-      <p className="mb-5 max-w-3xl text-[12px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
+      <p className="mb-5 max-w-3xl text-[13.5px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
         Scan a metric for IQR outliers (Tukey's fences). Flagged points are highlighted on the chart below; the most
         extreme rows include a contextual explanation.
       </p>
@@ -106,7 +106,7 @@ export function AnomalyDetectionSection() {
         <select
           value={column}
           onChange={(e) => setColumn(e.target.value)}
-          className="control min-w-52 px-3 py-1.5 text-sm"
+          className="control min-w-52 px-3 py-1.5 text-[15px]"
         >
           {meta.metrics.map((m) => (
             <option key={m} value={m}>
@@ -125,14 +125,14 @@ export function AnomalyDetectionSection() {
       </div>
 
       {requestError && (
-        <p className="mt-4 rounded-xl bg-red-50/70 px-4 py-3 text-sm" style={{ color: STATUS.critical }}>
+        <p className="mt-4 rounded-xl bg-red-50/70 px-4 py-3 text-[15px]" style={{ color: STATUS.critical }}>
           {requestError}
         </p>
       )}
 
       {response && (
         <div className="mt-6 border-t border-black/[0.07] pt-5">
-          <p className="mb-2 text-xs" style={{ color: CHROME.textMuted }}>
+          <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
             {response.total_outliers} of {response.points.length} country-year observations flagged (outside [
             {response.lower_bound}, {response.upper_bound}]).
           </p>
@@ -151,11 +151,11 @@ export function AnomalyDetectionSection() {
 
           {response.flagged.length > 0 && (
             <div className="mt-4 flex flex-col gap-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: CHROME.textMuted }}>
+              <h3 className="text-[12.5px] font-semibold uppercase tracking-wide" style={{ color: CHROME.textMuted }}>
                 Most extreme flagged rows ({response.flagged.length} of {response.total_outliers} explained)
               </h3>
               {response.flagged.map((f) => (
-                <div key={`${f.country}-${f.year}`} className="flagged-row text-sm">
+                <div key={`${f.country}-${f.year}`} className="flagged-row text-[15px]">
                   <div className="min-w-0">
                     <p style={{ color: CHROME.textPrimary }}>
                       <span className="font-semibold">
@@ -163,7 +163,7 @@ export function AnomalyDetectionSection() {
                       </span>
                       {f.region && <span style={{ color: CHROME.textMuted }}> · {f.region}</span>}
                     </p>
-                    <p className="mt-0.5 text-xs" style={{ color: CHROME.textSecondary }}>
+                    <p className="mt-0.5 text-sm" style={{ color: CHROME.textSecondary }}>
                       {response.column} {f.value} ({f.deviation_from_median >= 0 ? "+" : ""}
                       {f.deviation_from_median} vs. median)
                       {f.explanation ? ` — ${f.explanation}` : ""}
@@ -173,7 +173,7 @@ export function AnomalyDetectionSection() {
                 </div>
               ))}
               {response.explanation_error && (
-                <p className="text-xs italic" style={{ color: CHROME.textMuted }}>
+                <p className="text-sm italic" style={{ color: CHROME.textMuted }}>
                   Explanation generation issue: {response.explanation_error}
                 </p>
               )}

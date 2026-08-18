@@ -59,7 +59,7 @@ export function ChoroplethMap() {
       error={error}
     >
       {rows.length === 0 && !loading ? (
-        <div className="flex h-full items-center justify-center text-sm text-[var(--text-muted)]">No data for the current filters.</div>
+        <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-muted)]">No data for the current filters.</div>
       ) : (
         <Plot
           data={[
