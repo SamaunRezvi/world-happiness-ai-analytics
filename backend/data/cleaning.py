@@ -1,9 +1,9 @@
 """Explicit, documented cleaning steps for the World Happiness dataset (Task A3).
 
-Every transformation here is applied deliberately and logged -- per CLAUDE.md
-standing rule 2 ("no hardcoded data or fake results") and the project note
-"document these, don't silently fix" -- so cleaning decisions are visible,
-reproducible, and citable in the written report (Section 5: Task A).
+Every transformation here is applied deliberately and logged -- no
+hardcoded data or fake results, and known issues are documented rather
+than silently fixed -- so cleaning decisions are visible, reproducible,
+and citable in the written report (Section 5: Task A).
 
 Five cleaning steps are implemented:
 

@@ -1,7 +1,7 @@
 """Sandboxed execution of LLM-generated pandas code (Task B2).
 
-Security model (documented per CLAUDE.md standing rule 7 -- this rationale
-is intended to also go into the report's security section verbatim):
+Security model (this rationale is intended to also go into the report's
+security section verbatim):
 
 LLM-generated code is untrusted input, even though it comes from a
 provider we chose -- the model can hallucinate, be prompt-injected via a

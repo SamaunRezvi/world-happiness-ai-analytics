@@ -10,8 +10,8 @@ rest of the app never branches on which LLM is in use:
 
 Selection is via the ``LLM_PROVIDER`` environment variable (``"ollama"`` or
 ``"anthropic"``, default ``"ollama"`` for local dev), read through
-``get_provider()``. All configuration is environment-variable driven per
-CLAUDE.md standing rule 4 (secrets belong in ``.env``, never hardcoded).
+``get_provider()``. All configuration is environment-variable driven --
+secrets belong in ``.env`` and are never hardcoded.
 
 ``generate`` returns a structured ``LLMResponse`` rather than a bare string
 (Task B5): reliable truncation detection depends on provider-specific
@@ -35,8 +35,8 @@ load_dotenv()
 
 DEFAULT_OLLAMA_HOST = "http://localhost:11434"
 DEFAULT_OLLAMA_MODEL = "qwen2.5-coder:7b"
-# Haiku per CLAUDE.md: "Final/cloud: Anthropic Claude API (Haiku model -
-# cheap, sufficient for this task)" -- not the SDK's general-purpose default.
+# Haiku: cheap and sufficient for this task's query-generation and
+# narrative work -- not the SDK's general-purpose default.
 DEFAULT_ANTHROPIC_MODEL = "claude-haiku-4-5"
 
 
@@ -100,7 +100,7 @@ class OllamaProvider(LLMProvider):
                 ``OLLAMA_HOST`` env var, then ``http://localhost:11434``.
             model: Model name to request. Defaults to the ``OLLAMA_MODEL``
                 env var, then ``qwen2.5-coder:7b`` (a code-specialized
-                model, per CLAUDE.md -- not a general chat model).
+                model, chosen deliberately over a general chat model).
         """
         self.host = (host or os.environ.get("OLLAMA_HOST", DEFAULT_OLLAMA_HOST)).rstrip("/")
         self.model = model or os.environ.get("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL)
@@ -164,8 +164,7 @@ class AnthropicProvider(LLMProvider):
             api_key: API key to use. Defaults to the ``ANTHROPIC_API_KEY``
                 env var.
             model: Model ID to request. Defaults to the ``ANTHROPIC_MODEL``
-                env var, then the Haiku model CLAUDE.md specifies for
-                final/cloud use.
+                env var, then the Haiku model chosen for final/cloud use.
 
         Raises:
             LLMProviderError: If no API key is available from either the

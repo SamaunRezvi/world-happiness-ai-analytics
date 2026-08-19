@@ -45,10 +45,10 @@ INTENT_CLASSIFICATION_MAX_TOKENS = 10
 
 # The friendly reply shown for any input classified as non-analytical.
 # A single fixed string, not an LLM-generated one: it makes no claim
-# about the dataset, so there's nothing here that could be "fabricated
-# data or fake results" (CLAUDE.md standing rule 2) -- and a canned reply
-# for genuinely out-of-scope input is both honest and faster than
-# spending a real LLM call on small talk too.
+# about the dataset, so there's nothing here that could be fabricated
+# data or fake results -- and a canned reply for genuinely out-of-scope
+# input is both honest and faster than spending a real LLM call on
+# small talk too.
 CHITCHAT_REPLY = (
     "Hi! I'm here to help you explore the World Happiness Report dataset (2015-2023). "
     "Ask me about happiness scores, GDP, social support, freedom, or any other wellbeing "

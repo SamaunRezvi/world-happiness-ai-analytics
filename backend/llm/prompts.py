@@ -34,8 +34,8 @@ from __future__ import annotations
 
 from data.schema import DatasetSchema
 
-# Informal phrasing -> actual column name. Covers the mappings CLAUDE.md
-# names explicitly (wellbeing/income/trust) plus the natural extensions
+# Informal phrasing -> actual column name. Covers the mappings called
+# out explicitly (wellbeing/income/trust) plus the natural extensions
 # needed for B1's "10+ varied phrasings" requirement. Life Expectancy gets
 # an extra note since it's a normalized index, not literal years (see
 # cleaning.py) -- an LLM given only the column name would reasonably guess

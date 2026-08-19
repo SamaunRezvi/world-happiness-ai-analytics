@@ -4,14 +4,13 @@ Reports, per column: missing-value percentage, and (for numeric columns)
 mean/median/std/min/max plus IQR-based outlier counts. Also reports the
 exact-duplicate row count for the whole table.
 
-Design note on missing values: CLAUDE.md documents that 1-2 rows per
-numeric column and 28 rows in ``Region`` are missing in the source data,
-and explicitly says to document rather than silently fix this. In line
-with standing rule 2 ("no hardcoded data or fake results"), this module
-does **not** impute missing values -- fabricating a plausible-looking
-number for a missing Happiness Score or Region would misrepresent the
-real dataset. Missing values are reported here so the UI/report can be
-transparent about them instead.
+Design note on missing values: 1-2 rows per numeric column and 28 rows
+in ``Region`` are missing in the source data, and the policy is to
+document rather than silently fix this. In line with "no hardcoded data
+or fake results," this module does **not** impute missing values --
+fabricating a plausible-looking number for a missing Happiness Score or
+Region would misrepresent the real dataset. Missing values are reported
+here so the UI/report can be transparent about them instead.
 
 Outlier detection uses the standard IQR method (Tukey's fences):
 a value is flagged if it falls outside [Q1 - 1.5*IQR, Q3 + 1.5*IQR].

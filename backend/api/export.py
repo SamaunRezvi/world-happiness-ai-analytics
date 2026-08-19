@@ -15,9 +15,9 @@ Library choice, documented (per the task's request to explain why):
   files from Python -- there is no real alternative worth considering for
   this scope.
 
-Per CLAUDE.md standing rule 1 (no AI attribution anywhere): neither
-export mentions an LLM, "AI-generated/AI Assistant", or any
-provider/model name -- both documents read as a plain analytical report.
+No AI attribution anywhere: neither export mentions an LLM,
+"AI-generated/AI Assistant", or any provider/model name -- both
+documents read as a plain analytical report.
 """
 
 from __future__ import annotations

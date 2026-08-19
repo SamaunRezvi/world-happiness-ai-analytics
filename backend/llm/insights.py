@@ -1,10 +1,10 @@
 """Preset analytical insight generators (Task B3).
 
 Three presets, each following the same pattern: run a real, curated
-aggregation against the cleaned dataset (CLAUDE.md standing rule 2 -- no
-fabricated numbers), render those results as a deterministic Markdown
-table built directly from the pandas output, then ask the configured LLM
-provider for a short narrative to append after the table.
+aggregation against the cleaned dataset (no fabricated numbers), render
+those results as a deterministic Markdown table built directly from the
+pandas output, then ask the configured LLM provider for a short
+narrative to append after the table.
 
 Building the numeric table ourselves rather than asking the LLM to
 transcribe the numbers is a deliberate reliability choice (ties into Task
@@ -193,9 +193,9 @@ def trend_comparison_analysis(
 ) -> InsightResult:
     """Preset 2: Nordic countries vs. South Asia -- trend and comparison.
 
-    Covers both angles CLAUDE.md suggests for this dataset in one preset:
-    a multi-year trend per group, and an explicit 2015-vs-latest-year
-    change comparison between the two groups.
+    Covers both a trend-over-time angle and a comparison angle for this
+    dataset in one preset: a multi-year trend per group, and an explicit
+    2015-vs-latest-year change comparison between the two groups.
 
     Args:
         connection: Open DuckDB connection containing the cleaned dataset.

@@ -5,10 +5,10 @@ cleaning pipeline (see ``cleaning.py``), and serves the result from an
 in-memory DuckDB table. Also exposes a schema inspection function that
 produces structured metadata (column names, dtypes, null counts, unique
 counts, sample values) suitable for injection into an LLM system prompt
-(see Task B1 in CLAUDE.md).
+(Task B1).
 
 Known data quality issues in the source CSV (documented, not silently
-fixed -- see CLAUDE.md and ``cleaning.py``):
+fixed -- see ``cleaning.py``):
     - 28 rows have a missing ``Region`` (small territories absent from the
       region-mapping source in certain years) -- left as NULL, not imputed.
     - 1-2 rows have missing numeric values per metric column -- left as
