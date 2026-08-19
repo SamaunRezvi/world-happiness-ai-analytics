@@ -84,12 +84,18 @@ export function ScatterRegression() {
           ]}
           layout={{
             ...baseLayout(),
+            // The default shared bottom margin is sized for an axis with
+            // no title; this chart stacks an x-axis title AND a 3-item
+            // legend below the plot, so it needs real room of its own --
+            // a legend at a raw y offset with too little margin collides
+            // with the axis title sitting in that same space.
+            margin: { ...baseLayout().margin, b: 95 },
             xaxis: { ...baseLayout().xaxis, title: { text: `${X_COLUMN} (log scale)` } },
             yaxis: { ...baseLayout().yaxis, title: { text: Y_COLUMN } },
-            legend: { ...baseLayout().legend, orientation: "h", y: -0.25 },
+            legend: { ...baseLayout().legend, orientation: "h", x: 0, y: -0.34 },
           }}
           config={PLOT_CONFIG}
-          style={{ width: "100%", height: "360px" }}
+          style={{ width: "100%", height: "380px" }}
           useResizeHandler
         />
       )}

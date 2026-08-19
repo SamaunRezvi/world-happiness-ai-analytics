@@ -15,7 +15,7 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     <div className="flex flex-col gap-3 text-[15px] leading-7" style={{ color: CHROME.textSecondary }}>
       {blocks.map((block, i) =>
         block.type === "paragraph" ? (
-          <p key={i}>{renderBold(block.text)}</p>
+          <p key={i} className="text-justify [text-justify:inter-word]">{renderBold(block.text)}</p>
         ) : (
           <div key={i} className="overflow-x-auto">
             <table className="data-table w-full text-left text-sm">

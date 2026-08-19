@@ -18,8 +18,8 @@
   --border: rgba(0,0,0,0.07);
   --border-strong: rgba(0,0,0,0.12);
   --text-primary: #1D1D1F;
-  --text-secondary: #6E6E73;
-  --text-tertiary: #86868B;
+  --text-secondary: #5B5B60;
+  --text-tertiary: #74747A;
   --accent: #0071E3;
   --accent-hover: #0077ED;
   --accent-wash: rgba(0,113,227,0.08);
@@ -63,8 +63,8 @@
   --border: rgba(255,255,255,0.08);
   --border-strong: rgba(255,255,255,0.14);
   --text-primary: #F5F5F7;
-  --text-secondary: #98989D;
-  --text-tertiary: #6E6E73;
+  --text-secondary: #A6A6AB;
+  --text-tertiary: #87878D;
   --accent: #0A84FF;
   --accent-hover: #3D9BFF;
   --accent-wash: rgba(10,132,255,0.14);
@@ -382,7 +382,11 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 10px;
+  /* If the header ever wraps to a second row (very narrow phones), this
+     keeps that row right-aligned to mirror row one instead of collapsing
+     to the left edge under the brand -- looks intentional either way. */
+  margin-left: auto;
 }
 
 .meta-pill {
@@ -1011,7 +1015,7 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
 }
 
 .data-table thead { background: color-mix(in srgb, var(--text-primary) 3%, var(--surface)); }
-.data-table th { color: var(--text-tertiary) !important; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+.data-table th { color: var(--text-secondary) !important; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
 .data-table th, .data-table td { border-color: var(--border) !important; }
 .data-table tbody tr:last-child td { border-bottom: 0; }
 .data-table tbody tr:hover { background: color-mix(in srgb, var(--text-primary) 3%, var(--surface)); }
@@ -1178,6 +1182,10 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .app-header { padding: 9px 14px; min-height: 58px; }
   .brand { font-size: 15px; }
   .meta-pill { font-size: 12.5px; padding: 5px 11px; }
+  /* Drop the row-count clause here -- "2015-2023" alone is enough context
+     to keep this row fitting on one line instead of wrapping to a second,
+     left-stranded row; the drawer's own meta-pill still shows it in full. */
+  .meta-pill-detail { display: none; }
   .filter-panel { width: min(300px, 90vw); padding: 0 16px !important; }
   .filter-panel-head { height: 56px; }
   .content-pane { padding: 18px 14px 0; }

@@ -118,7 +118,7 @@ export function AIAssistantTab() {
       <div className="flex flex-col gap-4">
         <section className="assistant-composer surface-card p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[12.5px] text-[var(--text-tertiary)]">Current scope: {filterSummary}</p>
+            <p className="text-[12.5px] text-[var(--text-secondary)]">Current scope: {filterSummary}</p>
             <button type="button" onClick={handleReset} className="quiet-button px-3 text-sm">
               Reset conversation
             </button>
@@ -145,14 +145,14 @@ export function AIAssistantTab() {
               {loading ? `Working · ${(elapsedMs / 1000).toFixed(1)}s` : "Ask"}
             </button>
           </div>
-          <p className="mt-3 text-[12.5px] leading-[1.4] text-[var(--text-muted)]">
+          <p className="mt-3 text-[12.5px] leading-[1.4] text-[var(--text-secondary)]">
             Uses the active global filters and remembers the last {HISTORY_LIMIT} exchanges for follow-up questions.
           </p>
         </section>
 
         {previousTurns.length > 0 && (
           <section aria-label="Previous conversation" className="flex flex-col gap-4">
-            <p className="px-1 text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)]">
+            <p className="px-1 text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[var(--text-secondary)]">
               Previous exchanges · {previousTurns.length}/{HISTORY_LIMIT}
             </p>
             {previousTurns.map((turn, index) => (
@@ -171,7 +171,7 @@ export function AIAssistantTab() {
             <span className="analysis-orbit" aria-hidden="true"><span /></span>
             <div className="min-w-0 flex-1">
               <p className="font-medium text-[var(--text-primary)]">Analyzing the current view</p>
-              <p className="text-[12.5px] text-[var(--text-muted)]">Generating the query, result, and explanation · {(elapsedMs / 1000).toFixed(1)}s</p>
+              <p className="text-[12.5px] text-[var(--text-secondary)]">Generating the query, result, and explanation · {(elapsedMs / 1000).toFixed(1)}s</p>
               <span className="analysis-progress mt-2" aria-hidden="true"><span /></span>
             </div>
           </div>
@@ -190,7 +190,7 @@ export function AIAssistantTab() {
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-1.5">
                   <span className={`status-dot ${response.execution_success ? "good" : "critical"}`} aria-hidden="true" />
-                  <span className="text-[12.5px] font-medium text-[var(--text-tertiary)]">
+                  <span className="text-[12.5px] font-medium text-[var(--text-secondary)]">
                     {response.execution_success ? "Analysis complete" : "Analysis failed"} · {response.elapsed_seconds.total?.toFixed(1)}s
                     {response.retried ? " · retried once" : ""}
                   </span>
@@ -227,7 +227,7 @@ export function AIAssistantTab() {
 
               {response.formatted_answer && <MarkdownView markdown={response.formatted_answer} />}
               {!response.formatted_answer && response.formatting_error && (
-                <p className="text-[15px] italic" style={{ color: CHROME.textMuted }}>
+                <p className="text-[15px] italic" style={{ color: CHROME.textSecondary }}>
                   Narrative unavailable: {response.formatting_error}
                 </p>
               )}
@@ -245,7 +245,7 @@ export function AIAssistantTab() {
             </span>
             <div>
               <p className="text-[15px] font-medium text-[var(--text-primary)]">Your analysis will appear here</p>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">Try asking for a regional comparison or a trend over time.</p>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">Try asking for a regional comparison or a trend over time.</p>
             </div>
           </div>
         )}

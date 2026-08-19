@@ -177,7 +177,7 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-2xl text-sm leading-6" style={{ color: CHROME.textMuted }}>
+        <p className="max-w-2xl text-sm leading-6" style={{ color: CHROME.textSecondary }}>
           {chart.caption ?? (chart.caption_error ? "" : "")}
         </p>
         <div className="segmented-control shrink-0" aria-label="Chart type">
@@ -198,7 +198,7 @@ export function AiResultChart({ chart, onGraphDiv }: AiResultChartProps) {
       {overrideType === "table" || !canRenderChart ? (
         <div className="overflow-x-auto">
           {!canRenderChart && overrideType !== "table" && (
-            <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
+            <p className="mb-2 text-sm" style={{ color: CHROME.textSecondary }}>
               Not enough {overrideType === "scatter" ? "numeric columns" : "suitable columns"} for a {overrideType} chart.
               Showing a table instead.
             </p>

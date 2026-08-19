@@ -179,14 +179,20 @@ export function GroupedBarDrilldown() {
           }
           layout={{
             ...baseLayout(),
-            margin: { l: 60, r: 20, t: 20, b: 130 },
+            // Legend sits above the plot (not pinned at a fixed fraction
+            // below it) -- a legend anchored below the axis at a raw y
+            // offset collides with the rotated region labels once those
+            // labels grow taller than whatever offset was tuned for, since
+            // automargin only reserves room for the axis itself, not for
+            // an unrelated legend sitting in that same margin.
+            margin: { l: 60, r: 20, t: 56, b: 110 },
             barmode: "group",
             xaxis: { ...baseLayout().xaxis, tickangle: -35, automargin: true },
             yaxis: { ...baseLayout().yaxis, title: { text: "Mean Happiness Score" } },
-            legend: { ...baseLayout().legend, orientation: "h", y: -0.5 },
+            legend: { ...baseLayout().legend, orientation: "h", x: 0, y: 1.16, yanchor: "bottom" },
           }}
           config={PLOT_CONFIG}
-          style={{ width: "100%", height: "320px" }}
+          style={{ width: "100%", height: "340px" }}
           useResizeHandler
           onClick={handleBarClick}
         />

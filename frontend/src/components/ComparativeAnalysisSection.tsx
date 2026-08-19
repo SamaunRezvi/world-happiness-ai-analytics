@@ -37,7 +37,7 @@ function GroupEditor({
     <div className="nested-glass flex-1 rounded-[14px] p-4">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="inline-block h-2 w-2 rounded-full shadow-[0_0_0_4px_rgba(0,0,0,0.025)]" style={{ backgroundColor: color }} />
-        <span className="text-[12.5px] font-semibold uppercase tracking-[0.07em]" style={{ color: CHROME.textMuted }}>
+        <span className="text-[12.5px] font-semibold uppercase tracking-[0.07em]" style={{ color: CHROME.textSecondary }}>
           {title}
         </span>
       </div>
@@ -92,7 +92,7 @@ function GroupEditor({
             </option>
           ))}
         </select>
-        <span className="text-sm" style={{ color: CHROME.textMuted }}>
+        <span className="text-sm" style={{ color: CHROME.textSecondary }}>
           to
         </span>
         <select
@@ -197,7 +197,7 @@ export function ComparativeAnalysisSection() {
       <h2 className="mb-1 text-lg font-semibold tracking-[-0.025em]" style={{ color: CHROME.textPrimary }}>
         Comparative Analysis
       </h2>
-      <p className="mb-5 max-w-3xl text-[13.5px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
+      <p className="mb-5 max-w-3xl text-justify text-[13.5px] leading-[1.55] [text-justify:inter-word]" style={{ color: CHROME.textSecondary }}>
         Compare two subsets of the dataset, such as two regions or two time periods, across every wellbeing factor.
       </p>
 
@@ -229,7 +229,7 @@ export function ComparativeAnalysisSection() {
             </p>
           ) : (
             <>
-              <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
+              <p className="mb-2 text-sm" style={{ color: CHROME.textSecondary }}>
                 {response.group_a_label} (n={response.group_a_n}) vs {response.group_b_label} (n={response.group_b_n})
                 {" "}· % difference per metric, {response.group_b_label} relative to {response.group_a_label}.
               </p>

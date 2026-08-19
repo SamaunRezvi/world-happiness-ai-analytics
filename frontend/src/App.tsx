@@ -165,7 +165,8 @@ function App() {
             </nav>
             <div className="topbar-actions">
               <span className="meta-pill tabular-nums">
-                {meta.year_min}–{meta.year_max} · {meta.row_count.toLocaleString()} rows
+                {meta.year_min}–{meta.year_max}
+                <span className="meta-pill-detail"> · {meta.row_count.toLocaleString()} rows</span>
               </span>
               <FilterTrigger onOpen={openFilters} triggerRef={filterButtonRef} />
               <button

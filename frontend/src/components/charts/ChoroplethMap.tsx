@@ -59,7 +59,7 @@ export function ChoroplethMap() {
       error={error}
     >
       {rows.length === 0 && !loading ? (
-        <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-muted)]">No data for the current filters.</div>
+        <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-secondary)]">No data for the current filters.</div>
       ) : (
         <Plot
           data={[
@@ -92,10 +92,18 @@ export function ChoroplethMap() {
               landcolor: "#ECEEF1",
               oceancolor: "rgba(0,113,227,0.06)",
               showocean: true,
+              // Plotly's default natural-earth fit preserves the whole
+              // globe's aspect ratio and centers it, which leaves a lot of
+              // dead space on a wide-but-short card. fitbounds crops the
+              // frame to the actual plotted countries instead (no
+              // Antarctica, no empty polar ocean), so the map itself fills
+              // far more of the box -- still fully auto-fit, never clipped.
+              fitbounds: "locations",
             },
+            margin: { l: 0, r: 0, t: 10, b: 10 },
           }}
           config={PLOT_CONFIG}
-          style={{ width: "100%", height: "340px" }}
+          style={{ width: "100%", height: "440px" }}
           useResizeHandler
         />
       )}

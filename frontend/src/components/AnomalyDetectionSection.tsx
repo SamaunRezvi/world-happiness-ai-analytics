@@ -97,7 +97,7 @@ export function AnomalyDetectionSection() {
       <h2 className="mb-1 text-lg font-semibold tracking-[-0.025em]" style={{ color: CHROME.textPrimary }}>
         Anomaly Detection
       </h2>
-      <p className="mb-5 max-w-3xl text-[13.5px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
+      <p className="mb-5 max-w-3xl text-justify text-[13.5px] leading-[1.55] [text-justify:inter-word]" style={{ color: CHROME.textSecondary }}>
         Scan a metric for IQR outliers (Tukey's fences). Flagged points are highlighted on the chart below; the most
         extreme rows include a contextual explanation.
       </p>
@@ -132,7 +132,7 @@ export function AnomalyDetectionSection() {
 
       {response && (
         <div className="mt-6 border-t border-black/[0.07] pt-5">
-          <p className="mb-2 text-sm" style={{ color: CHROME.textMuted }}>
+          <p className="mb-2 text-sm" style={{ color: CHROME.textSecondary }}>
             {response.total_outliers} of {response.points.length} country-year observations flagged (outside [
             {response.lower_bound}, {response.upper_bound}]).
           </p>
@@ -140,18 +140,19 @@ export function AnomalyDetectionSection() {
             data={scatterData}
             layout={{
               ...baseLayout(),
+              margin: { ...baseLayout().margin, b: 80 },
               xaxis: { ...baseLayout().xaxis, title: { text: "Year" }, tickmode: "linear" },
               yaxis: { ...baseLayout().yaxis, title: { text: response.column } },
-              legend: { ...baseLayout().legend, orientation: "h", y: -0.2 },
+              legend: { ...baseLayout().legend, orientation: "h", x: 0, y: -0.28 },
             }}
             config={PLOT_CONFIG}
-            style={{ width: "100%", height: "340px" }}
+            style={{ width: "100%", height: "360px" }}
             useResizeHandler
           />
 
           {response.flagged.length > 0 && (
             <div className="mt-4 flex flex-col gap-2.5">
-              <h3 className="text-[12.5px] font-semibold uppercase tracking-wide" style={{ color: CHROME.textMuted }}>
+              <h3 className="text-[12.5px] font-semibold uppercase tracking-wide" style={{ color: CHROME.textSecondary }}>
                 Most extreme flagged rows ({response.flagged.length} of {response.total_outliers} explained)
               </h3>
               {response.flagged.map((f) => (
@@ -161,7 +162,7 @@ export function AnomalyDetectionSection() {
                       <span className="font-semibold">
                         {f.country} · {f.year}
                       </span>
-                      {f.region && <span style={{ color: CHROME.textMuted }}> · {f.region}</span>}
+                      {f.region && <span style={{ color: CHROME.textSecondary }}> · {f.region}</span>}
                     </p>
                     <p className="mt-0.5 text-sm" style={{ color: CHROME.textSecondary }}>
                       {response.column} {f.value} ({f.deviation_from_median >= 0 ? "+" : ""}
@@ -173,7 +174,7 @@ export function AnomalyDetectionSection() {
                 </div>
               ))}
               {response.explanation_error && (
-                <p className="text-sm italic" style={{ color: CHROME.textMuted }}>
+                <p className="text-sm italic" style={{ color: CHROME.textSecondary }}>
                   Explanation generation issue: {response.explanation_error}
                 </p>
               )}

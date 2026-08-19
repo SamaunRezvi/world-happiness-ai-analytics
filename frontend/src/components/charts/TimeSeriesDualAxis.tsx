@@ -92,6 +92,7 @@ export function TimeSeriesDualAxis() {
           ]}
           layout={{
             ...baseLayout(),
+            margin: { ...baseLayout().margin, b: 80 },
             xaxis: { ...baseLayout().xaxis, title: { text: "Year" }, dtick: 1 },
             yaxis: {
               ...baseLayout().yaxis,
@@ -105,10 +106,10 @@ export function TimeSeriesDualAxis() {
               side: "right",
               showgrid: false,
             },
-            legend: { ...baseLayout().legend, orientation: "h", y: -0.2 },
+            legend: { ...baseLayout().legend, orientation: "h", x: 0, y: -0.28 },
           }}
           config={PLOT_CONFIG}
-          style={{ width: "100%", height: "340px" }}
+          style={{ width: "100%", height: "360px" }}
           useResizeHandler
         />
       )}
@@ -117,5 +118,5 @@ export function TimeSeriesDualAxis() {
 }
 
 function EmptyState() {
-  return <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-muted)]">No data for the current filters.</div>;
+  return <div className="flex h-full items-center justify-center text-[15px] text-[var(--text-secondary)]">No data for the current filters.</div>;
 }

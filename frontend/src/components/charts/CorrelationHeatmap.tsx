@@ -110,7 +110,7 @@ export function CorrelationHeatmap() {
           fixed floor would have allowed for). */}
       <div
         ref={scrollRef}
-        className={`chart-scroll ${!scrollEdge.start ? "fade-start" : ""} ${!scrollEdge.end ? "fade-end" : ""}`}
+        className={`chart-scroll mt-3 ${!scrollEdge.start ? "fade-start" : ""} ${!scrollEdge.end ? "fade-end" : ""}`}
       >
         <div className="heatmap-plot-wrap">
           <Plot
