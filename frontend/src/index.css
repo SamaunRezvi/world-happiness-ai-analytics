@@ -439,7 +439,10 @@ a:focus-visible {
   min-height: calc(100vh - 67px);
 }
 
-/* ---------- Sidebar: persistent, flat -- not a floating card ---------- */
+/* ---------- Sidebar: persistent, flat -- not a floating card ----------
+   Desktop (>900px): sticky in-flow column, as below. Mobile/tablet
+   (<=900px): the exact same element becomes a right-side slide-in
+   drawer (see the responsive tier), opened via .filter-trigger. ---------- */
 .filter-panel {
   position: sticky;
   top: 67px;
@@ -453,6 +456,77 @@ a:focus-visible {
   background: var(--bg);
   box-shadow: none;
 }
+
+.filter-panel-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 8px 0 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.filter-panel-foot {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.filter-panel-foot p {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Mobile filter trigger + backdrop ---------- */
+.filter-trigger {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.filter-trigger svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+.filter-trigger-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.filter-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease);
+}
+.filter-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
 .filter-heading-icon,
 .utility-icon {
@@ -573,22 +647,6 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   min-height: calc(100vh - 67px);
 }
 
-/* ---------- Footer: copyright line, flush to the bottom of short pages
-   via the auto top margin, with a guaranteed gap above it either way ---------- */
-.app-footer {
-  margin-top: auto;
-  padding-top: 22px;
-  padding-bottom: 26px;
-  border-top: 1px solid var(--border);
-}
-
-.app-footer p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-tertiary);
-  letter-spacing: 0.01em;
-}
-
 /* ---------- Page head: eyebrow + title + sub, per reference ---------- */
 .page-head { margin-bottom: 22px; }
 
@@ -653,6 +711,20 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   transform: translateY(-1px);
 }
 .chart-card > div:first-child { min-height: 20px; }
+
+.chart-title {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.chart-subtitle {
+  margin-bottom: 12px;
+  max-width: 720px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
 
 .chart-loading {
   position: absolute;
@@ -1044,29 +1116,42 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
    desktop design. Every breakpoint below is verified overflow-free at its
    floor width (tested 375/414/600/768/900/1024/1120/1280/1440).
    ========================================================================== */
-/* ---- Tier 1: tablet & phone (<=900px) -- hamburger + drawer replaces
-   the inline segmented control; sidebar stacks above content. ---- */
+/* ---- Tier 1: tablet & phone (<=900px) -- hamburger + nav drawer, and
+   the filter sidebar itself becomes a second (right-side) drawer opened
+   via .filter-trigger, so a tab's actual content is visible immediately
+   on load instead of being pushed below the whole filter list. ---- */
 @media (max-width: 900px) {
   .app-header { flex-wrap: wrap; height: auto; min-height: 62px; padding: 10px 16px; gap: 10px 14px; }
   .nav-menu-button { display: inline-flex; }
   .primary-nav { display: none; }
   .brand-sub { display: none; }
   .workspace { display: block; }
+
+  .filter-trigger { display: inline-flex; }
+  .filter-panel-head { display: flex; }
+
   .filter-panel {
-    position: relative;
-    top: auto;
-    width: 100%;
-    height: auto;
-    max-height: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 95;
+    width: min(320px, 88vw);
+    height: 100vh;
+    max-height: 100vh;
+    padding: 0 18px !important;
     border-right: 0;
-    border-bottom: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    transition: transform 280ms var(--ease);
   }
-  .filter-scroll {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: 2px 10px;
-  }
+  .filter-panel.open { transform: translateX(0); }
+  .filter-scroll { flex: 1 1 auto; }
+
   .content-pane { padding: 22px 20px 0; min-height: calc(100vh - 63px); }
   .page-title { font-size: 24px; }
 }
@@ -1076,8 +1161,8 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .app-header { padding: 9px 14px; min-height: 58px; }
   .brand { font-size: 15px; }
   .meta-pill { font-size: 12.5px; padding: 5px 11px; }
-  .filter-scroll { display: flex !important; }
-  .filter-panel { padding: 16px 14px !important; }
+  .filter-panel { width: min(300px, 90vw); padding: 0 16px !important; }
+  .filter-panel-head { height: 56px; }
   .content-pane { padding: 18px 14px 0; }
   .page-title { font-size: 22px; }
   .page-sub { font-size: 14px; }
@@ -1088,7 +1173,7 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .nav-drawer-item { font-size: 15.5px; min-height: 48px; }
   /* Only phones actually fall short of this floor -- tablet/laptop/desktop
      already give this chart more room than 540px in normal flow. */
-  .heatmap-plot-wrap { min-width: 540px; }
+  .heatmap-plot-wrap { min-width: 580px; }
 }
 
 /* ---- Tier 3: phone (<=480px) -- tightest padding, no wasted chrome ---- */
@@ -1098,8 +1183,8 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .brand-mark { width: 24px; height: 24px; font-size: 12px; }
   .meta-pill { font-size: 11.5px; padding: 4px 9px; }
   .appearance-toggle { width: 32px; height: 32px; }
-  .filter-panel { padding: 14px 12px !important; }
-  .filter-scroll { gap: 14px !important; }
+  .filter-panel { width: min(300px, 88vw); padding: 0 14px !important; }
+  .filter-trigger { width: 100%; }
   .content-pane { padding: 16px 12px 0; }
   .page-title { font-size: 20px; }
   .page-sub { font-size: 13.5px; }
@@ -1109,4 +1194,24 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .nav-drawer { width: min(280px, 88vw); }
   .nav-drawer-head { height: 58px; padding: 0 10px 0 16px; }
   .nav-drawer-item { padding: 0 12px; }
+}
+
+/* ---- Tier 4: large desktop monitors (>=1600px) -- the 1280-1440px
+   scale is tuned as a floor, not a ceiling; on a big screen the same
+   sizes read small and lost in the extra space, so scale up rather
+   than just letting content spread thinner. ---- */
+@media (min-width: 1600px) {
+  body { font-size: 16.5px; }
+  .page-title, .section-title { font-size: 30px; }
+  .page-sub, .section-description { font-size: 16px; }
+  .stat-value { font-size: 40px; }
+  .stat-note, .stat-label { font-size: 14px; }
+  .chart-title { font-size: 18.5px; }
+  .chart-subtitle { font-size: 14.5px; }
+  .eyebrow, .page-eyebrow { font-size: 13.5px; }
+  .sidebar-label { font-size: 12.5px; }
+  .filter-option { font-size: 15.5px; }
+  .primary-button, .secondary-button, .quiet-button { font-size: 13.5px; min-height: 36px; }
+  .data-table { font-size: 14px; }
+  .analysis-card > .eyebrow + h2 { font-size: 19px !important; }
 }

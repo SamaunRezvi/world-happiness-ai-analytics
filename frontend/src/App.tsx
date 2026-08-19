@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchMeta } from "./api/client";
 import { FilterPanel } from "./components/FilterPanel";
+import { FilterTrigger } from "./components/FilterTrigger";
 import { AppProvider } from "./state/AppContext";
 import type { MetaResponse } from "./api/types";
 import { AdvancedTab } from "./tabs/AdvancedTab";
@@ -25,7 +26,9 @@ function App() {
   // Tab selection persists across filter/chart interactions within this session.
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [navOpen, setNavOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const [appearance, setAppearance] = useState<Appearance>(() => {
     const saved = window.localStorage.getItem("dashboard-appearance");
     if (saved === "light" || saved === "dark") return saved;
@@ -43,30 +46,48 @@ function App() {
       .catch((err: Error) => setError(err.message));
   }, []);
 
-  // Drawer nav: lock background scroll while open, close on Escape, and
-  // return focus to the menu button so keyboard users aren't stranded.
+  // Nav/filter drawers: lock background scroll while either is open, close
+  // on Escape, and return focus to whichever button opened it so keyboard
+  // users aren't stranded.
   useEffect(() => {
-    if (!navOpen) return;
+    if (!navOpen && !filterOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setNavOpen(false);
+      if (event.key !== "Escape") return;
+      if (navOpen) setNavOpen(false);
+      if (filterOpen) setFilterOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [navOpen]);
+  }, [navOpen, filterOpen]);
 
   const selectTab = (tab: TabId) => {
     setActiveTab(tab);
     setNavOpen(false);
   };
 
+  const openNav = () => {
+    setFilterOpen(false);
+    setNavOpen(true);
+  };
+
   const closeNav = () => {
     setNavOpen(false);
     menuButtonRef.current?.focus();
+  };
+
+  const openFilters = () => {
+    setNavOpen(false);
+    setFilterOpen(true);
+  };
+
+  const closeFilters = () => {
+    setFilterOpen(false);
+    filterButtonRef.current?.focus();
   };
 
   if (error) {
@@ -116,7 +137,7 @@ function App() {
                 aria-label="Open navigation menu"
                 aria-haspopup="dialog"
                 aria-expanded={navOpen}
-                onClick={() => setNavOpen(true)}
+                onClick={openNav}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" /></svg>
               </button>
@@ -206,16 +227,16 @@ function App() {
           </div>
         </div>
 
+        <div className={`filter-drawer-backdrop ${filterOpen ? "open" : ""}`} onClick={closeFilters} aria-hidden="true" />
+
         <div className="workspace">
-          <FilterPanel />
+          <FilterPanel isOpen={filterOpen} onClose={closeFilters} />
           <main id={`panel-${activeTab}`} role="tabpanel" className="content-pane">
+            <FilterTrigger onOpen={openFilters} triggerRef={filterButtonRef} />
             {activeTab === "overview" && <OverviewTab />}
             {activeTab === "exploration" && <ExplorationTab />}
             {activeTab === "ai" && <AIAssistantTab />}
             {activeTab === "advanced" && <AdvancedTab />}
-            <footer className="app-footer">
-              <p>© 2026 Samaun Rezvi. All rights reserved.</p>
-            </footer>
           </main>
         </div>
       </div>

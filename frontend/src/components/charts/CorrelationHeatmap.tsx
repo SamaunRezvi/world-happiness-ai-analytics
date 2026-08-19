@@ -108,19 +108,19 @@ export function CorrelationHeatmap() {
                 // var() strings -- Plotly can't resolve those (see theme/colors.ts).
                 textfont: {
                   color: matrix.map((row) => row.map((v) => (Math.abs(v) < 0.4 ? chartChrome().textPrimary : "#ffffff"))),
-                  size: 10,
+                  size: 13,
                 },
                 hovertemplate: "%{y} vs %{x}<br>r = %{z:.3f}<extra></extra>",
               },
             ]}
             layout={{
               ...baseLayout(),
-              margin: { l: 140, r: 40, t: 20, b: 100 },
+              margin: { l: 155, r: 40, t: 20, b: 115 },
               xaxis: { ...baseLayout().xaxis, tickangle: -40, automargin: true },
-              yaxis: { ...baseLayout().yaxis, autorange: "reversed" },
+              yaxis: { ...baseLayout().yaxis, autorange: "reversed", automargin: true },
             }}
             config={PLOT_CONFIG}
-            style={{ width: "100%", height: "380px" }}
+            style={{ width: "100%", height: "400px" }}
             useResizeHandler
           />
         </div>

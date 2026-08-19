@@ -14,12 +14,12 @@ export function ChartContainer({ title, subtitle, loading, error, children }: Ch
   return (
     <section className="chart-card surface-card interactive-card overflow-hidden p-5 sm:p-6">
       <div className="mb-1 flex items-start justify-between gap-4">
-        <h3 className="text-[17px] font-semibold leading-5 tracking-[-0.02em]" style={{ color: CHROME.textPrimary }}>
+        <h3 className="chart-title" style={{ color: CHROME.textPrimary }}>
           {title}
         </h3>
       </div>
       {subtitle && (
-        <p className="mb-3 max-w-3xl text-[12.5px] leading-[1.55]" style={{ color: CHROME.textMuted }}>
+        <p className="chart-subtitle" style={{ color: CHROME.textSecondary }}>
           {subtitle}
         </p>
       )}

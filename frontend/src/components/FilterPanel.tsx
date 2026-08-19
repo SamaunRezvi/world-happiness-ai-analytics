@@ -1,8 +1,14 @@
 import { useMemo, useState } from "react";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { useAppContext } from "../state/AppContext";
 
+interface FilterPanelProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
 /** Global, immediately-applied filter controls shared by every dashboard tab. */
-export function FilterPanel() {
+export function FilterPanel({ isOpen, onClose }: FilterPanelProps) {
   const { meta, filters, setYearRange, setRegions, setCountries, resetFilters } = useAppContext();
   const [countrySearch, setCountrySearch] = useState("");
 
@@ -29,8 +35,22 @@ export function FilterPanel() {
   const hasCustomYearRange = filters.yearMin !== meta.year_min || filters.yearMax !== meta.year_max;
   const activeFilterCount = filters.regions.length + filters.countries.length + (hasCustomYearRange ? 1 : 0);
 
+  // `isOpen` only means anything for the <=900px drawer presentation --
+  // on desktop the sidebar is always live, so `inert` must never apply
+  // there even though `isOpen` defaults to false (it's a mobile-only flag).
+  const isDrawerMode = useMediaQuery("(max-width: 900px)");
+
   return (
-    <aside className="filter-panel flex w-full flex-col gap-6 overflow-hidden lg:shrink-0">
+    <aside
+      className={`filter-panel flex flex-col lg:shrink-0 ${isOpen ? "open" : ""}`}
+      inert={isDrawerMode && !isOpen ? true : undefined}
+    >
+      <div className="filter-panel-head">
+        <span>Filters</span>
+        <button type="button" className="nav-drawer-close" aria-label="Close filters" onClick={onClose}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" /></svg>
+        </button>
+      </div>
       <div className="filter-scroll flex flex-col gap-6 overflow-y-auto pr-1">
         <div className="filter-group">
           <div className="sidebar-label mb-2.5 flex items-center justify-between">
@@ -52,7 +72,7 @@ export function FilterPanel() {
                 </option>
               ))}
             </select>
-            <span className="text-[12.5px] text-[var(--text-muted)]">to</span>
+            <span className="text-[13px] text-[var(--text-secondary)]">to</span>
             <select
               aria-label="End year"
               className="control w-full px-2.5 py-1.5 text-[15px]"
@@ -125,8 +145,11 @@ export function FilterPanel() {
               </option>
             ))}
           </select>
-          <p className="mt-2 text-[11.5px] leading-[1.4] text-[var(--text-tertiary)]">Hold Ctrl or Command to select multiple countries.</p>
+          <p className="mt-2 text-[13px] leading-[1.45] text-[var(--text-secondary)]">Hold Ctrl or Command to select multiple countries.</p>
         </div>
+      </div>
+      <div className="filter-panel-foot">
+        <p>© 2026 Samaun Rezvi. All rights reserved.</p>
       </div>
     </aside>
   );

@@ -20,10 +20,10 @@ export function baseLayout(): Partial<Layout> {
     font: {
       family: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, Inter, sans-serif",
       color: chrome.textSecondary,
-      size: 11,
+      size: 13,
     },
     colorway: [...CATEGORICAL],
-    margin: { l: 58, r: 36, t: 30, b: 50 },
+    margin: { l: 62, r: 36, t: 30, b: 54 },
     hovermode: "closest",
     hoverlabel: {
       bgcolor: "rgba(29,29,31,0.94)",
@@ -31,7 +31,7 @@ export function baseLayout(): Partial<Layout> {
       font: {
         family: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, Inter, sans-serif",
         color: "#f5f5f7",
-        size: 12,
+        size: 13,
       },
       align: "left",
     },
@@ -39,8 +39,11 @@ export function baseLayout(): Partial<Layout> {
       gridcolor: chrome.gridline,
       linecolor: chrome.axisLine,
       zerolinecolor: chrome.gridline,
-      tickfont: { color: chrome.textMuted },
-      title: { font: { color: chrome.textSecondary, size: 12 }, standoff: 12 },
+      // textSecondary (not the weaker textMuted) and an explicit size --
+      // axis tick labels are load-bearing content (column/category names),
+      // not decoration, so they get real contrast and a readable size.
+      tickfont: { color: chrome.textSecondary, size: 12.5 },
+      title: { font: { color: chrome.textPrimary, size: 13.5 }, standoff: 12 },
       showline: false,
       ticks: "",
     },
@@ -48,13 +51,13 @@ export function baseLayout(): Partial<Layout> {
       gridcolor: chrome.gridline,
       linecolor: chrome.axisLine,
       zerolinecolor: chrome.gridline,
-      tickfont: { color: chrome.textMuted },
-      title: { font: { color: chrome.textSecondary, size: 12 }, standoff: 12 },
+      tickfont: { color: chrome.textSecondary, size: 12.5 },
+      title: { font: { color: chrome.textPrimary, size: 13.5 }, standoff: 12 },
       showline: false,
       ticks: "",
     },
     legend: {
-      font: { color: chrome.textSecondary, size: 11 },
+      font: { color: chrome.textSecondary, size: 12.5 },
       bgcolor: "rgba(0,0,0,0)",
     },
   };
