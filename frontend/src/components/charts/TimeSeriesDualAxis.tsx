@@ -92,19 +92,27 @@ export function TimeSeriesDualAxis() {
           ]}
           layout={{
             ...baseLayout(),
-            margin: { ...baseLayout().margin, b: 80 },
+            margin: { ...baseLayout().margin, r: 56, b: 80 },
             xaxis: { ...baseLayout().xaxis, title: { text: "Year" }, dtick: 1 },
             yaxis: {
               ...baseLayout().yaxis,
-              title: { text: "Happiness Score", font: { color: HAPPINESS_COLOR } },
+              title: { text: "Happiness Score", font: { color: HAPPINESS_COLOR }, standoff: 12 },
               tickfont: { color: HAPPINESS_COLOR },
             },
+            // yaxis2 doesn't inherit baseLayout().yaxis (a second y-axis
+            // can't reuse the primary axis's object as-is), so it was
+            // missing the title `standoff` the primary axis gets -- with
+            // none, Plotly places the rotated title right against its own
+            // tick labels instead of clear of them, which is exactly what
+            // was overlapping on narrow screens. automargin lets it claim
+            // more room if the reserved margin still isn't enough.
             yaxis2: {
-              title: { text: "GDP per Capita (index)", font: { color: GDP_COLOR } },
+              title: { text: "GDP per Capita (index)", font: { color: GDP_COLOR }, standoff: 14 },
               tickfont: { color: GDP_COLOR },
               overlaying: "y",
               side: "right",
               showgrid: false,
+              automargin: true,
             },
             legend: { ...baseLayout().legend, orientation: "h", x: 0, y: -0.28 },
           }}
