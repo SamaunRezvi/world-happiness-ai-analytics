@@ -167,6 +167,7 @@ function App() {
               <span className="meta-pill tabular-nums">
                 {meta.year_min}–{meta.year_max} · {meta.row_count.toLocaleString()} rows
               </span>
+              <FilterTrigger onOpen={openFilters} triggerRef={filterButtonRef} />
               <button
                 type="button"
                 className="appearance-toggle"
@@ -232,7 +233,6 @@ function App() {
         <div className="workspace">
           <FilterPanel isOpen={filterOpen} onClose={closeFilters} />
           <main id={`panel-${activeTab}`} role="tabpanel" className="content-pane">
-            <FilterTrigger onOpen={openFilters} triggerRef={filterButtonRef} />
             {activeTab === "overview" && <OverviewTab />}
             {activeTab === "exploration" && <ExplorationTab />}
             {activeTab === "ai" && <AIAssistantTab />}

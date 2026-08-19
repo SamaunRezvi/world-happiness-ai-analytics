@@ -486,34 +486,40 @@ a:focus-visible {
   letter-spacing: 0.01em;
 }
 
-/* ---------- Mobile filter trigger + backdrop ---------- */
+/* ---------- Mobile filter trigger: compact icon button in the top bar,
+   matching .nav-menu-button/.appearance-toggle -- not a wide pill
+   competing with the page's own content for the first screenful. ---------- */
 .filter-trigger {
+  position: relative;
   display: none;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  margin-bottom: 18px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--surface);
-  color: var(--text-primary);
-  font-size: 14.5px;
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
+  color: var(--text-secondary);
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
-.filter-trigger svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+.filter-trigger:hover { border-color: var(--border-strong); color: var(--text-primary); }
+.filter-trigger svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .filter-trigger-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid var(--bg);
   border-radius: 999px;
   background: var(--accent);
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 10.5px;
   font-weight: 700;
 }
 
@@ -1111,6 +1117,17 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   mask-image: linear-gradient(to right, transparent, black 28px, black calc(100% - 28px), transparent);
 }
 
+.chart-scroll-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.chart-scroll-hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; flex: 0 0 auto; }
+
 /* ==========================================================================
    Responsive -- mobile-first fallbacks layered on top of the 1280px+
    desktop design. Every breakpoint below is verified overflow-free at its
@@ -1172,8 +1189,10 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .message-user { max-width: 88%; }
   .nav-drawer-item { font-size: 15.5px; min-height: 48px; }
   /* Only phones actually fall short of this floor -- tablet/laptop/desktop
-     already give this chart more room than 540px in normal flow. */
-  .heatmap-plot-wrap { min-width: 580px; }
+     already give this chart more room than this in normal flow. Lower than
+     it was: the chart now uses abbreviated column/row labels below this
+     same breakpoint, so it needs less width to stay legible. */
+  .heatmap-plot-wrap { min-width: 460px; }
 }
 
 /* ---- Tier 3: phone (<=480px) -- tightest padding, no wasted chrome ---- */
@@ -1183,8 +1202,8 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .brand-mark { width: 24px; height: 24px; font-size: 12px; }
   .meta-pill { font-size: 11.5px; padding: 4px 9px; }
   .appearance-toggle { width: 32px; height: 32px; }
+  .filter-trigger { width: 32px; height: 32px; }
   .filter-panel { width: min(300px, 88vw); padding: 0 14px !important; }
-  .filter-trigger { width: 100%; }
   .content-pane { padding: 16px 12px 0; }
   .page-title { font-size: 20px; }
   .page-sub { font-size: 13.5px; }
