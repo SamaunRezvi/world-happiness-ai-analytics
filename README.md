@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=600&size=28&duration=2800&pause=1200&color=2E86AB&center=true&vCenter=true&width=780&lines=AI-Powered+Analytics+Platform;for+the+World+Happiness+Report;Ask+a+question.+Get+a+live+chart." alt="AI-Powered Analytics Platform for the World Happiness Report" />
+![World Happiness Analytics banner](https://capsule-render.vercel.app/api?type=waving&color=0:0071E3,100:0A84FF&height=200&section=header&text=World%20Happiness%20Analytics&fontSize=42&fontColor=ffffff&fontAlignY=36&animation=fadeIn&desc=AI-Powered%20Analytics%20Platform%20for%20the%20World%20Happiness%20Report&descAlignY=58&descSize=16)
 
 <p>
 Ask plain-language questions about nine years of global wellbeing data and get
-a live, LLM-generated chart back — backed by a real query engine, not a
-canned demo.
+a live, LLM-generated chart back, backed by a real query engine, not a canned
+demo.
 </p>
 
 <p>
@@ -31,7 +31,7 @@ canned demo.
 - [Setup](#setup)
   - [Prerequisites](#prerequisites)
   - [Quick start](#quick-start)
-  - [Configuring the LLM provider](#configuring-the-llm-provider)
+  - [LLM configuration](#llm-configuration)
 - [About the dataset](#about-the-dataset)
 - [Deployment](#deployment)
 - [License](#license)
@@ -41,40 +41,38 @@ canned demo.
 ## What this is
 
 A full-stack analytics dashboard built on the **World Happiness Report
-(2015–2023)** — 1,368 country-year records across happiness score, GDP per
-capita, social support, life expectancy, freedom, generosity, and perceived
-corruption.
+(2015-2023)**, with 1,368 country-year records across happiness score, GDP
+per capita, social support, life expectancy, freedom, generosity, and
+perceived corruption.
 
-Type a question in plain English — *"which region gained the most happiness
-since 2015?"* — and the platform turns it into pandas code, runs that code
-against the dataset in a locked-down sandbox, and renders the result as an
-interactive chart with a short written explanation. Everything else in the
-dashboard — the filters, the correlation heatmap, the choropleth map, the
-comparative and anomaly-detection tools — runs on the same live query engine,
-not pre-baked numbers.
+Type a question in plain English, such as *"which region gained the most
+happiness since 2015?"*, and the platform turns it into pandas code, runs
+that code against the dataset in a locked-down sandbox, and renders the
+result as an interactive chart with a short written explanation. Everything
+else in the dashboard, including the filters, the correlation heatmap, the
+choropleth map, and the comparative and anomaly-detection tools, runs on the
+same live query engine, not pre-baked numbers.
 
-The LLM layer is provider-agnostic: it runs against a local Ollama model for
-development and against the Anthropic Claude API for production, switchable
-with one environment variable.
+The LLM layer runs against a local Ollama model, so the whole platform,
+including the natural-language assistant, works fully offline with no API
+key required.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    csv[("World Happiness CSV\n2015 – 2023")] --> clean["Cleaning &\nvalidation pipeline"]
+    csv[("World Happiness CSV\n2015-2023")] --> clean["Cleaning &\nvalidation pipeline"]
     clean --> duckdb[("DuckDB\nin-memory table")]
     duckdb --> api["Flask REST API"]
 
-    api --> pipeline{"LLM pipeline\ncode gen → sandbox → narrative"}
-    pipeline -->|LLM_PROVIDER=ollama| ollama["Ollama\nqwen2.5-coder"]
-    pipeline -->|LLM_PROVIDER=anthropic| claude["Anthropic Claude API"]
+    api --> pipeline["LLM pipeline\ncode gen -> sandbox -> narrative"]
+    pipeline --> ollama["Ollama\nqwen2.5-coder"]
     ollama --> pipeline
-    claude --> pipeline
 
-    api --> ui["React + TypeScript dashboard\nfilters · charts · export"]
+    api --> ui["React + TypeScript dashboard\nfilters, charts, export"]
 ```
 
-Requests never touch the CSV directly — the cleaning pipeline runs once at
+Requests never touch the CSV directly. The cleaning pipeline runs once at
 startup into an in-memory DuckDB table, and every API call after that is a
 DuckDB/pandas query against that table, timed and logged.
 
@@ -87,7 +85,7 @@ DuckDB/pandas query against that table, timed and logged.
 
 **Ask the dataset**
 - Natural-language Q&A: type a question, get generated pandas code, a live-executed result, and a written explanation
-- Understands domain synonyms — "wellbeing" → Happiness Score, "income" → GDP per Capita, "trust" → Corruption Perception — across a wide range of phrasings
+- Understands domain synonyms such as "wellbeing" → Happiness Score, "income" → GDP per Capita, and "trust" → Corruption Perception, across a wide range of phrasings
 - Generated code runs in a sandbox with no filesystem, network, or `os`/`sys` access
 - One automatic retry if the generated code fails, with the error fed back to the model
 - Remembers the last 5 exchanges, so follow-up questions ("what about just Western Europe?") carry context
@@ -96,8 +94,8 @@ DuckDB/pandas query against that table, timed and logged.
 <details>
 <summary><strong>Advanced analytics</strong></summary>
 
-- **Comparative analysis** — put two regions, years, or country groups side by side across every wellbeing metric
-- **Anomaly detection** — IQR/Z-score outlier scanning on any metric, year over year, with an AI-generated explanation for each flagged anomaly
+- **Comparative analysis**: put two regions, years, or country groups side by side across every wellbeing metric
+- **Anomaly detection**: IQR/Z-score outlier scanning on any metric, year over year, with an AI-generated explanation for each flagged anomaly
 
 </details>
 
@@ -112,26 +110,23 @@ DuckDB/pandas query against that table, timed and logged.
 |---|---|
 | **Backend** | Python, Flask, DuckDB, pandas, SciPy |
 | **Frontend** | React, TypeScript, Vite, Tailwind CSS, Plotly.js |
-| **LLM** | Provider-agnostic — Ollama (local) or Anthropic Claude API (cloud) |
+| **LLM** | Ollama, running locally |
 | **Data layer** | DuckDB in-memory analytical engine over a cleaned, validated CSV |
 | **Export** | ReportLab (PDF), python-docx (Word) |
 
 ## Screenshots
 
-> Add the files below to `docs/screenshots/` in this repo to populate this
-> section — these paths are referenced but the images aren't checked in yet.
-
-| Overview — Light | Overview — Dark |
+| Overview (Light) | Overview (Dark) |
 |---|---|
-| `docs/screenshots/overview-light.png` | `docs/screenshots/overview-dark.png` |
+| ![Overview, light theme](assets/overview-light.png) | ![Overview, dark theme](assets/overview-dark.png) |
 
 | Exploration | AI Assistant |
 |---|---|
-| `docs/screenshots/exploration.png` | `docs/screenshots/ai-assistant.png` |
+| ![Exploration tab](assets/exploration.png) | ![AI Assistant tab](assets/ai-assistant.png) |
 
 | Advanced Analytics |
 |---|
-| `docs/screenshots/advanced.png` |
+| ![Advanced analytics tab](assets/advanced.png) |
 
 ## Setup
 
@@ -139,14 +134,14 @@ DuckDB/pandas query against that table, timed and logged.
 
 - **Python 3.10+**
 - **Node.js 20.19+** (or 22.12+)
-- **[Ollama](https://ollama.com)**, only if you're using the local LLM provider (default for development)
+- **[Ollama](https://ollama.com)**, installed and running locally
 
 ### Quick start
 
 The backend and frontend are two separate long-running processes, so they
 need two terminals.
 
-**Terminal 1 — backend**
+**Terminal 1: backend**
 
 ```bash
 git clone https://github.com/SamaunRezvi/world-happiness-ai-analytics.git
@@ -157,12 +152,12 @@ venv\Scripts\activate          # Windows
 # source venv/bin/activate     # macOS / Linux
 
 pip install -r requirements.txt
-cp .env.example .env           # defaults to LLM_PROVIDER=ollama, see below
+cp .env.example .env           # LLM_PROVIDER=ollama by default, see below
 
 python run.py                  # serves on http://127.0.0.1:5000
 ```
 
-**Terminal 2 — frontend**
+**Terminal 2: frontend**
 
 ```bash
 cd world-happiness-ai-analytics/frontend
@@ -171,35 +166,25 @@ npm install
 npm run dev                    # serves on http://localhost:5173
 ```
 
-Open `http://localhost:5173`. The dataset (`data/world_happiness_2015_2023.csv`)
-loads automatically — there's nothing else to configure to get the dashboard
-itself running end to end.
+Open `http://localhost:5173`. The dataset
+(`data/world_happiness_2015_2023.csv`) loads automatically, so there's
+nothing else to configure to get the dashboard itself running end to end.
 
-### Configuring the LLM provider
+### LLM configuration
 
-Set `LLM_PROVIDER` in `backend/.env` to switch between the two supported
-backends:
-
-**`ollama`** (default — local, free, no API key)
+The AI Assistant runs entirely on a local Ollama model. Pull the model once
+and make sure the Ollama server is running before you start the backend:
 
 ```bash
 ollama pull qwen2.5-coder:7b
 ollama serve
 ```
 
-`OLLAMA_HOST` and `OLLAMA_MODEL` in `.env` let you point at a different host
-or a larger model (`qwen2.5-coder:14b`) if you have the hardware for it.
-
-**`anthropic`** (cloud, used in production)
-
-```env
-LLM_PROVIDER=anthropic
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-`ANTHROPIC_MODEL` defaults to a Haiku model, chosen deliberately for this
-workload — the query-generation and narrative tasks here don't need a larger
-model, and Haiku keeps per-query cost and latency low.
+`backend/.env` (copied from `.env.example`) already has `LLM_PROVIDER=ollama`
+set by default. `OLLAMA_HOST` and `OLLAMA_MODEL` in that same file let you
+point at a different host, or a larger model (`qwen2.5-coder:14b`) if you
+have the hardware for it. No account, sign-up, or API key is needed anywhere
+in this setup.
 
 ## About the dataset
 
@@ -207,25 +192,25 @@ The World Happiness Report source data spans nine survey years with
 inconsistent schemas and decimal formats between them, normalized here into
 one consistent table. This is documented rather than silently fixed:
 
-- 28 rows are missing a `Region` value — small territories that weren't
+- 28 rows are missing a `Region` value: small territories that weren't
   present in the source years that carried region data
-- 1–2 rows have missing numeric values in individual metrics
+- 1-2 rows have missing numeric values in individual metrics
 - Life Expectancy, GDP per Capita, and Corruption Perception all needed
   per-year scale/direction normalization to line up across the nine source
-  files — see the data-quality panel in the Overview tab for specifics
+  files. See the data-quality panel in the Overview tab for specifics.
 
 ## Deployment
 
 Not yet live. Once deployed:
 
-- **Frontend** — Vercel
-- **Backend API** — Render
-- **LLM hosting** — Hugging Face Spaces
+- **Frontend**: Vercel
+- **Backend API**: Render
+- **LLM hosting**: Hugging Face Spaces
 
 **Live demo:** [live demo link]
 
 ## License
 
-All Rights Reserved — see [LICENSE](LICENSE). No part of this repository may
-be copied, modified, distributed, or used without explicit written
-permission from the copyright holder.
+All Rights Reserved. See [LICENSE](LICENSE) for the full text. No part of
+this repository may be copied, modified, distributed, or used without
+explicit written permission from the copyright holder.
