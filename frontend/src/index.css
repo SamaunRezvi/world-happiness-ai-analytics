@@ -18,8 +18,8 @@
   --border: rgba(0,0,0,0.07);
   --border-strong: rgba(0,0,0,0.12);
   --text-primary: #1D1D1F;
-  --text-secondary: #5B5B60;
-  --text-tertiary: #74747A;
+  --text-secondary: #4F4F54;
+  --text-tertiary: #68686D;
   --accent: #0071E3;
   --accent-hover: #0077ED;
   --accent-wash: rgba(0,113,227,0.08);
@@ -63,8 +63,8 @@
   --border: rgba(255,255,255,0.08);
   --border-strong: rgba(255,255,255,0.14);
   --text-primary: #F5F5F7;
-  --text-secondary: #A6A6AB;
-  --text-tertiary: #87878D;
+  --text-secondary: #AEAEB3;
+  --text-tertiary: #939399;
   --accent: #0A84FF;
   --accent-hover: #3D9BFF;
   --accent-wash: rgba(10,132,255,0.14);
@@ -1221,6 +1221,32 @@ input[type="search"]::-webkit-search-cancel-button { opacity: 0.6; }
   .nav-drawer { width: min(280px, 88vw); }
   .nav-drawer-head { height: 58px; padding: 0 10px 0 16px; }
   .nav-drawer-item { padding: 0 12px; }
+}
+
+/* ---- Desktop-only (>=901px, where the segmented nav is already
+   display:none below): true-center it in the header regardless of how
+   wide the brand vs. topbar-actions are, rather than the flex
+   space-between's equal-gap approximation, which visually pulls it
+   off-center whenever the two sides carry different weight. Grid (not
+   absolute positioning) so the side columns always get dedicated,
+   non-overlapping space -- they may sit tighter at the narrow end of
+   this range (~901-960px) than at 1440px+, but can never be covered by
+   the nav, which a floating centered element can't guarantee. Placed
+   after the base .app-header-start/.topbar-actions rules earlier in this
+   file so its overrides (margin-left reset, overflow:hidden) actually
+   win the cascade instead of losing to them on source order. ---- */
+@media (min-width: 901px) {
+  .app-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  /* justify-self left at its "stretch" default (not start/end) -- a
+     stretched grid item is reliably clamped to its track's width, so
+     overflow:hidden can actually clip instead of the item quietly
+     sizing itself past the track to fit its content. min-width:0
+     overrides the automatic min-content minimum both grid and flex
+     items get by default, which would otherwise refuse to shrink below
+     the brand/meta-pill's natural (nowrap) width. */
+  .app-header-start { min-width: 0; overflow: hidden; }
+  .primary-nav { justify-self: center; }
+  .topbar-actions { min-width: 0; overflow: hidden; justify-content: flex-end; margin-left: 0; }
 }
 
 /* ---- Tier 4: large desktop monitors (>=1600px) -- the 1280-1440px
