@@ -16,8 +16,13 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: python run.py
     envVars:
+      # Pinned to match backend/runtime.txt -- keep these two in sync.
+      # Render defaulting to a brand-new Python (3.14) with no prebuilt
+      # wheels yet for duckdb/pandas/scipy is what caused the out-of-memory
+      # build failure this was pinned to fix; 3.13 has confirmed prebuilt
+      # wheels for every pinned version in requirements.txt.
       - key: PYTHON_VERSION
-        value: 3.11.9
+        value: 3.13.4
       - key: FLASK_DEBUG
         value: "false"
       - key: LLM_PROVIDER
