@@ -1,11 +1,20 @@
 <div align="center">
 
-![World Happiness Analytics banner](https://capsule-render.vercel.app/api?type=waving&color=0:0071E3,100:0A84FF&height=200&section=header&text=World%20Happiness%20Analytics&fontSize=42&fontColor=ffffff&fontAlignY=36&animation=fadeIn&desc=AI-Powered%20Analytics%20Platform%20for%20the%20World%20Happiness%20Report&descAlignY=58&descSize=16)
+![World Happiness Analytics banner](https://capsule-render.vercel.app/api?type=waving&color=0:0071E3,50:5856D6,100:0A84FF&height=220&section=header&text=World%20Happiness%20Analytics&fontSize=42&fontColor=ffffff&fontAlignY=35&animation=fadeIn&desc=Explore%20the%20data.%20Ask%20better%20questions.%20Discover%20what%20drives%20happiness.&descAlignY=57&descSize=16)
+
+<a href="https://world-happiness-ai-analytics.vercel.app/">
+  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&pause=1200&color=0A84FF&center=true&vCenter=true&width=700&lines=Explore+9+years+of+global+happiness+data;Ask+questions+in+plain+English;Turn+real+data+into+interactive+insights" alt="Animated overview of the platform" />
+</a>
 
 <p>
 Ask plain-language questions about nine years of global wellbeing data and get
 a live, LLM-generated chart back, backed by a real query engine, not a canned
 demo.
+</p>
+
+<p>
+<a href="https://world-happiness-ai-analytics.vercel.app/"><img src="https://img.shields.io/badge/Launch_Live_Demo-0071E3?style=for-the-badge&logo=vercel&logoColor=white" alt="Launch live demo" /></a>
+<a href="https://github.com/SamaunRezvi/world-happiness-ai-analytics"><img src="https://img.shields.io/badge/View_Source-181717?style=for-the-badge&logo=github&logoColor=white" alt="View source" /></a>
 </p>
 
 <p>
@@ -23,6 +32,7 @@ demo.
 <details>
 <summary><strong>Table of contents</strong></summary>
 
+- [Live demo](#live-demo)
 - [What this is](#what-this-is)
 - [Architecture](#architecture)
 - [Features](#features)
@@ -37,6 +47,18 @@ demo.
 - [License](#license)
 
 </details>
+
+## Live demo
+
+The dashboard is live and ready to explore:
+
+<div align="center">
+
+### [Open World Happiness Analytics](https://world-happiness-ai-analytics.vercel.app/)
+
+[![Live on Vercel](https://img.shields.io/badge/LIVE_ON_VERCEL-Visit_Dashboard-00C7B7?style=for-the-badge&logo=vercel&logoColor=white)](https://world-happiness-ai-analytics.vercel.app/)
+
+</div>
 
 ## What this is
 
@@ -201,17 +223,23 @@ one consistent table. This is documented rather than silently fixed:
 
 ## Deployment
 
-Not yet live. Configuration for all three pieces is already in the repo,
-ready to connect from each platform's dashboard:
+The production dashboard is available at
+**[world-happiness-ai-analytics.vercel.app](https://world-happiness-ai-analytics.vercel.app/)**.
+
+Deployment configuration for the platform is included in the repository:
 
 - **Frontend**: Vercel, root directory `frontend/` (`frontend/vercel.json`)
 - **Backend API**: Render (`render.yaml`)
 - **LLM hosting**: Hugging Face Spaces, Docker SDK (`ollama-space/`)
-
-**Live demo:** [live demo link]
 
 ## License
 
 All Rights Reserved. See [LICENSE](LICENSE) for the full text. No part of
 this repository may be copied, modified, distributed, or used without
 explicit written permission from the copyright holder.
+
+<div align="center">
+
+![Animated footer](https://capsule-render.vercel.app/api?type=waving&color=0:0A84FF,50:5856D6,100:0071E3&height=110&section=footer&animation=fadeIn)
+
+</div>
