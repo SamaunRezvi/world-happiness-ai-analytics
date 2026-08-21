@@ -1,9 +1,7 @@
 <div align="center">
 
-![World Happiness Analytics banner](https://capsule-render.vercel.app/api?type=waving&color=0:0071E3,50:5856D6,100:0A84FF&height=220&section=header&text=World%20Happiness%20Analytics&fontSize=42&fontColor=ffffff&fontAlignY=35&animation=fadeIn&desc=Explore%20the%20data.%20Ask%20better%20questions.%20Discover%20what%20drives%20happiness.&descAlignY=57&descSize=16)
-
 <a href="https://world-happiness-ai-analytics.vercel.app/">
-  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&pause=1200&color=0A84FF&center=true&vCenter=true&width=700&lines=Explore+9+years+of+global+happiness+data;Ask+questions+in+plain+English;Turn+real+data+into+interactive+insights" alt="Animated overview of the platform" />
+  <img src="assets/readme-3d-analytics.svg" width="100%" alt="World Happiness Analytics animated 3D dashboard" />
 </a>
 
 <p>
@@ -237,9 +235,3 @@ Deployment configuration for the platform is included in the repository:
 All Rights Reserved. See [LICENSE](LICENSE) for the full text. No part of
 this repository may be copied, modified, distributed, or used without
 explicit written permission from the copyright holder.
-
-<div align="center">
-
-![Animated footer](https://capsule-render.vercel.app/api?type=waving&color=0:0A84FF,50:5856D6,100:0071E3&height=110&section=footer&animation=fadeIn)
-
-</div>

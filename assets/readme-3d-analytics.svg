@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">World Happiness Analytics animated 3D dashboard</title>
+  <desc id="desc">A premium animated visualization with a glowing data globe, orbiting country points, happiness bars, and a live analytics chart.</desc>
+
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071426"/>
+      <stop offset="0.48" stop-color="#0a1f3b"/>
+      <stop offset="1" stop-color="#07111f"/>
+    </linearGradient>
+    <radialGradient id="atmosphere" cx="38%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#63e6ff" stop-opacity="0.95"/>
+      <stop offset="0.28" stop-color="#188bff" stop-opacity="0.9"/>
+      <stop offset="0.68" stop-color="#4f46e5" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#101a52" stop-opacity="0.98"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#19d3ff" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#19d3ff"/>
+      <stop offset="0.62" stop-color="#9b8cff"/>
+      <stop offset="1" stop-color="#9b8cff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1778ff"/>
+      <stop offset="1" stop-color="#5df2ff"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#5146e5"/>
+      <stop offset="1" stop-color="#ba8cff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#fff38a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.035"/>
+    </linearGradient>
+    <linearGradient id="glassEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9deeff" stop-opacity="0.7"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#8b7dff" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="chartLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27e2ff"/>
+      <stop offset="1" stop-color="#a68cff"/>
+    </linearGradient>
+    <linearGradient id="fadeGrid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4cc9ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#4cc9ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="floorGlow">
+      <stop offset="0" stop-color="#168cff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#168cff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000814" flood-opacity="0.65"/>
+    </filter>
+    <filter id="smallShadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#000814" flood-opacity="0.5"/>
+    </filter>
+    <clipPath id="globeClip"><circle cx="600" cy="282" r="126"/></clipPath>
+    <clipPath id="leftCardClip"><rect x="77" y="208" width="330" height="195" rx="24"/></clipPath>
+    <clipPath id="rightCardClip"><rect x="793" y="190" width="330" height="205" rx="24"/></clipPath>
+  </defs>
+
+  <rect width="1200" height="520" rx="28" fill="url(#background)"/>
+  <rect x="1" y="1" width="1198" height="518" rx="27" fill="none" stroke="#8be9ff" stroke-opacity="0.18"/>
+
+  <!-- ambient depth -->
+  <circle cx="595" cy="270" r="235" fill="#286cff" opacity="0.11" filter="url(#bigGlow)">
+    <animate attributeName="opacity" values="0.08;0.17;0.08" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <ellipse cx="600" cy="447" rx="300" ry="44" fill="url(#floorGlow)"/>
+
+  <!-- perspective data floor -->
+  <g opacity="0.42" stroke="url(#fadeGrid)" stroke-width="1">
+    <path d="M600 323 L120 520"/><path d="M600 323 L240 520"/><path d="M600 323 L360 520"/>
+    <path d="M600 323 L480 520"/><path d="M600 323 L720 520"/><path d="M600 323 L840 520"/>
+    <path d="M600 323 L960 520"/><path d="M600 323 L1080 520"/>
+    <path d="M492 365 H708"/><path d="M414 397 H786"/><path d="M326 433 H874"/><path d="M224 475 H976"/>
+  </g>
+
+  <!-- premium heading -->
+  <g font-family="Inter,Segoe UI,Arial,sans-serif" text-anchor="middle">
+    <text x="600" y="53" fill="#7ee8ff" font-size="11" font-weight="700" letter-spacing="5">DATA-DRIVEN WELLBEING</text>
+    <text x="600" y="91" fill="#f7fbff" font-size="34" font-weight="750" letter-spacing="1.4">WORLD HAPPINESS ANALYTICS</text>
+    <text x="600" y="120" fill="#9eb4ce" font-size="14" letter-spacing="0.6">Explore nine years of global insight through one intelligent dashboard</text>
+  </g>
+
+  <!-- rear orbit -->
+  <path d="M414 282 C455 177 744 157 796 266" fill="none" stroke="url(#ring)" stroke-width="2.2" stroke-dasharray="7 9" opacity="0.72">
+    <animate attributeName="stroke-dashoffset" from="64" to="0" dur="5s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- central 3D data globe -->
+  <g filter="url(#shadow)">
+    <circle cx="600" cy="282" r="134" fill="#34c8ff" opacity="0.12" filter="url(#softGlow)"/>
+    <circle cx="600" cy="282" r="126" fill="url(#atmosphere)"/>
+    <g clip-path="url(#globeClip)" fill="none" stroke="#bdefff" stroke-opacity="0.34" stroke-width="1.2">
+      <ellipse cx="600" cy="282" rx="102" ry="126"/>
+      <ellipse cx="600" cy="282" rx="59" ry="126"/>
+      <ellipse cx="600" cy="282" rx="18" ry="126"/>
+      <ellipse cx="600" cy="282" rx="126" ry="42"/>
+      <ellipse cx="600" cy="282" rx="126" ry="82"/>
+      <path d="M470 282 H730"/>
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="-24 0;24 0;-24 0" dur="9s" repeatCount="indefinite"/>
+        <path d="M518 206 C535 183 570 177 586 195 C599 209 590 229 568 230 C548 231 547 247 523 242 C502 238 500 221 518 206Z" fill="#8cf6db" fill-opacity="0.72" stroke="none"/>
+        <path d="M646 196 C674 188 702 207 701 226 C700 241 679 245 674 260 C669 273 687 284 676 300 C665 316 647 302 635 287 C624 273 610 267 615 247 C619 229 624 204 646 196Z" fill="#75e6d3" fill-opacity="0.68" stroke="none"/>
+        <path d="M545 276 C563 267 585 278 588 296 C590 312 575 319 574 337 C572 353 560 374 545 370 C531 367 530 347 520 334 C509 319 511 291 545 276Z" fill="#9bf5d9" fill-opacity="0.72" stroke="none"/>
+        <path d="M657 337 C675 329 699 337 703 352 C707 366 689 377 671 372 C654 368 642 346 657 337Z" fill="#75e6d3" fill-opacity="0.65" stroke="none"/>
+      </g>
+    </g>
+    <ellipse cx="565" cy="234" rx="62" ry="83" fill="#ffffff" opacity="0.09" transform="rotate(28 565 234)"/>
+    <circle cx="600" cy="282" r="126" fill="none" stroke="#85eaff" stroke-width="1.5" stroke-opacity="0.72"/>
+  </g>
+
+  <!-- orbit and moving insight particles -->
+  <ellipse cx="600" cy="282" rx="196" ry="58" fill="none" stroke="url(#ring)" stroke-width="3" transform="rotate(-11 600 282)" opacity="0.9"/>
+  <g filter="url(#softGlow)">
+    <circle r="5" fill="#61f4ff">
+      <animateMotion dur="5.8s" repeatCount="indefinite" path="M407 319 C450 414 746 392 793 245 C747 166 451 180 407 319Z"/>
+    </circle>
+    <circle r="4" fill="#c4a2ff">
+      <animateMotion dur="7.2s" begin="-3.2s" repeatCount="indefinite" path="M407 319 C450 414 746 392 793 245 C747 166 451 180 407 319Z"/>
+    </circle>
+  </g>
+
+  <!-- pulsing country data nodes -->
+  <g fill="#ffffff" filter="url(#softGlow)">
+    <g><circle cx="551" cy="219" r="3"/><circle cx="551" cy="219" r="8" fill="none" stroke="#65efff"><animate attributeName="r" values="4;13;4" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.4s" repeatCount="indefinite"/></circle></g>
+    <g><circle cx="645" cy="248" r="3"/><circle cx="645" cy="248" r="8" fill="none" stroke="#b99cff"><animate attributeName="r" values="4;12;4" dur="2.8s" begin="-.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.8s" begin="-.7s" repeatCount="indefinite"/></circle></g>
+    <g><circle cx="570" cy="323" r="3"/><circle cx="570" cy="323" r="8" fill="none" stroke="#70f1dc"><animate attributeName="r" values="4;12;4" dur="2.6s" begin="-1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.6s" begin="-1.3s" repeatCount="indefinite"/></circle></g>
+    <g><circle cx="680" cy="346" r="3"/><circle cx="680" cy="346" r="8" fill="none" stroke="#ffd96f"><animate attributeName="r" values="4;11;4" dur="3s" begin="-1s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="3s" begin="-1s" repeatCount="indefinite"/></circle></g>
+  </g>
+
+  <!-- left floating metrics card -->
+  <g filter="url(#smallShadow)">
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="5.2s" repeatCount="indefinite"/>
+    <rect x="77" y="208" width="330" height="195" rx="24" fill="url(#glass)" stroke="url(#glassEdge)"/>
+    <g clip-path="url(#leftCardClip)">
+      <path d="M48 235 L420 155" stroke="#ffffff" stroke-opacity="0.08" stroke-width="46"/>
+    </g>
+    <circle cx="108" cy="240" r="13" fill="#1ed8ff" fill-opacity="0.15" stroke="#56eaff"/>
+    <path d="M102 241 L107 246 L115 234" fill="none" stroke="#7df6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="132" y="237" fill="#d9f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.6">HAPPINESS INDEX</text>
+    <text x="108" y="282" fill="#ffffff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="31" font-weight="750">7.80</text>
+    <text x="182" y="281" fill="#58f1ca" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">▲ LIVE</text>
+    <text x="108" y="303" fill="#829bb8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10">TOP OBSERVED SCORE</text>
+    <line x1="108" y1="328" x2="372" y2="328" stroke="#ffffff" stroke-opacity="0.1"/>
+    <g>
+      <rect x="112" y="355" width="22" height="25" rx="5" fill="url(#aqua)"><animate attributeName="height" values="14;25;14" dur="3.6s" repeatCount="indefinite"/><animate attributeName="y" values="366;355;366" dur="3.6s" repeatCount="indefinite"/></rect>
+      <rect x="149" y="344" width="22" height="36" rx="5" fill="url(#violet)"><animate attributeName="height" values="23;36;23" dur="3.8s" begin="-.6s" repeatCount="indefinite"/><animate attributeName="y" values="357;344;357" dur="3.8s" begin="-.6s" repeatCount="indefinite"/></rect>
+      <rect x="186" y="336" width="22" height="44" rx="5" fill="url(#aqua)"><animate attributeName="height" values="30;44;30" dur="4s" begin="-1.2s" repeatCount="indefinite"/><animate attributeName="y" values="350;336;350" dur="4s" begin="-1.2s" repeatCount="indefinite"/></rect>
+      <rect x="223" y="349" width="22" height="31" rx="5" fill="url(#violet)"><animate attributeName="height" values="18;31;18" dur="3.4s" begin="-.9s" repeatCount="indefinite"/><animate attributeName="y" values="362;349;362" dur="3.4s" begin="-.9s" repeatCount="indefinite"/></rect>
+      <rect x="260" y="329" width="22" height="51" rx="5" fill="url(#gold)"><animate attributeName="height" values="35;51;35" dur="4.2s" begin="-1.8s" repeatCount="indefinite"/><animate attributeName="y" values="345;329;345" dur="4.2s" begin="-1.8s" repeatCount="indefinite"/></rect>
+    </g>
+    <text x="304" y="352" fill="#f5fbff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" font-weight="700">1,368</text>
+    <text x="304" y="371" fill="#829bb8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9" letter-spacing="1">RECORDS</text>
+  </g>
+
+  <!-- right floating live analytics card -->
+  <g filter="url(#smallShadow)">
+    <animateTransform attributeName="transform" type="translate" values="0 -7;0 1;0 -7" dur="5.8s" repeatCount="indefinite"/>
+    <rect x="793" y="190" width="330" height="205" rx="24" fill="url(#glass)" stroke="url(#glassEdge)"/>
+    <g clip-path="url(#rightCardClip)"><path d="M760 217 L1140 137" stroke="#ffffff" stroke-opacity="0.075" stroke-width="48"/></g>
+    <circle cx="826" cy="225" r="5" fill="#55f2c2" filter="url(#softGlow)"><animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/></circle>
+    <text x="842" y="229" fill="#d9f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.6">LIVE ANALYTICS</text>
+    <rect x="1031" y="211" width="62" height="25" rx="12.5" fill="#5f73ff" fill-opacity="0.14" stroke="#8998ff" stroke-opacity="0.5"/>
+    <text x="1062" y="227" fill="#bdc6ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle">2015–23</text>
+    <g stroke="#ffffff" stroke-opacity="0.08">
+      <line x1="826" y1="270" x2="1091" y2="270"/><line x1="826" y1="309" x2="1091" y2="309"/><line x1="826" y1="348" x2="1091" y2="348"/>
+    </g>
+    <path d="M826 340 C850 329 861 343 882 324 S917 312 937 318 S970 279 993 292 S1024 270 1047 278 S1074 248 1091 254" fill="none" stroke="url(#chartLine)" stroke-width="3.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" filter="url(#softGlow)">
+      <animate attributeName="stroke-dashoffset" values="1;0;0" keyTimes="0;0.45;1" dur="5s" repeatCount="indefinite"/>
+    </path>
+    <g fill="#bff8ff">
+      <circle cx="882" cy="324" r="3"/><circle cx="937" cy="318" r="3"/><circle cx="993" cy="292" r="3"/><circle cx="1047" cy="278" r="3"/><circle cx="1091" cy="254" r="4" fill="#ffdf70"/>
+    </g>
+    <text x="826" y="375" fill="#829bb8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9">GDP</text>
+    <text x="878" y="375" fill="#829bb8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9">SUPPORT</text>
+    <text x="954" y="375" fill="#829bb8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9">HEALTH</text>
+    <text x="1020" y="375" fill="#829bb8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="9">FREEDOM</text>
+  </g>
+
+  <!-- bottom context pills -->
+  <g font-family="Inter,Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1.2">
+    <g><rect x="395" y="461" width="120" height="31" rx="15.5" fill="#0e2947" stroke="#34d7ff" stroke-opacity="0.35"/><text x="455" y="481" fill="#8beeff">9 YEARS</text></g>
+    <g><rect x="530" y="461" width="140" height="31" rx="15.5" fill="#15234b" stroke="#8c81ff" stroke-opacity="0.42"/><text x="600" y="481" fill="#bcb5ff">GLOBAL DATA</text></g>
+    <g><rect x="685" y="461" width="120" height="31" rx="15.5" fill="#0d2a3b" stroke="#52ecc3" stroke-opacity="0.38"/><text x="745" y="481" fill="#8df5d5">LIVE INSIGHTS</text></g>
+  </g>
+
+  <!-- traveling highlight -->
+  <rect x="-260" y="0" width="170" height="520" fill="#ffffff" opacity="0.025" transform="skewX(-18)">
+    <animate attributeName="x" values="-300;1400" dur="7s" repeatCount="indefinite"/>
+  </rect>
+</svg>
