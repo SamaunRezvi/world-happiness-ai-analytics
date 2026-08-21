@@ -201,11 +201,12 @@ one consistent table. This is documented rather than silently fixed:
 
 ## Deployment
 
-Not yet live. Once deployed:
+Not yet live. Configuration for all three pieces is already in the repo,
+ready to connect from each platform's dashboard:
 
-- **Frontend**: Vercel
-- **Backend API**: Render
-- **LLM hosting**: Hugging Face Spaces
+- **Frontend**: Vercel, root directory `frontend/` (`frontend/vercel.json`)
+- **Backend API**: Render (`render.yaml`)
+- **LLM hosting**: Hugging Face Spaces, Docker SDK (`ollama-space/`)
 
 **Live demo:** [live demo link]
 

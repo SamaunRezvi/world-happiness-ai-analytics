@@ -1,0 +1,4 @@
+# start.sh runs inside a Linux Docker container -- force LF line endings
+# so a Windows checkout with core.autocrlf=true can't silently turn the
+# shebang line into something the container's shell fails to parse.
+ollama-space/*.sh text eol=lf

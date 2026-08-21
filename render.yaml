@@ -1,0 +1,35 @@
+# Render Blueprint for the Flask backend. Connect this repo in the Render
+# dashboard (New -> Blueprint) and Render will read this file automatically.
+#
+# The two envVars marked `sync: false` don't have values here on purpose
+# -- they depend on other services that don't exist yet at blueprint-authoring
+# time (the Hugging Face Space's URL, the Vercel deployment's URL). Render
+# will prompt for them in the dashboard when the blueprint is applied; fill
+# them in once those other two deployments are live, matching
+# backend/.env.example.
+services:
+  - type: web
+    name: world-happiness-api
+    env: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: LLM_PROVIDER
+        value: ollama
+      - key: OLLAMA_MODEL
+        value: qwen2.5-coder:7b
+      # Public URL of the ollama-space/ Hugging Face Space, e.g.
+      # https://<your-username>-<space-name>.hf.space (no trailing slash).
+      - key: OLLAMA_HOST
+        sync: false
+      # Comma-separated frontend origin(s) allowed to call this API, e.g.
+      # https://<your-project>.vercel.app -- set once the Vercel deploy
+      # exists. "*" works but is intentionally not the production default.
+      - key: CORS_ORIGINS
+        sync: false
